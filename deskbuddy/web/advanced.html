@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk Buddy · altre impostazioni</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+<script src="/customize.js"></script>
+<style>
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px; }
+.tabs button { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 13.5px; }
+.tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.leg { display: grid; grid-template-columns: 48px 1fr auto; gap: 2px 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.leg canvas { width: 44px; height: 33px; }
+.onb { display: flex; align-items: center; gap: 10px; min-height: 42px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.onb .t { flex: 1; } .onb small { color: var(--muted); }
+.leg:last-child { border-bottom: 0; }
+.leg b { font-weight: 700; } .leg span { color: var(--muted); } .leg em { font-style: normal; color: var(--muted); font-size: 12.5px; text-align: right; }
+pre { margin: 8px 0 0; background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow: auto; font-family: Consolas, monospace; }
+.ev { display: grid; grid-template-columns: 48px 1fr auto; gap: 8px; padding: 5px 0; font-size: 13px; border-bottom: 1px solid var(--line); }
+.ev .t, .ev .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bar2 { height: 7px; background: var(--track); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+.bar2 div { height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.check { display: flex; gap: 8px; align-items: center; padding: 4px 0; font-size: 14px; }
+.subh { margin: 14px 0 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.close { display: grid; justify-items: center; gap: 6px; padding: 26px 0 6px; border-top: 1px solid var(--line); margin-top: 18px; }
+.close p { margin: 0; color: var(--muted); font-size: 13px; text-align: center; max-width: 44ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="linkbtn" onclick="location.href='/'">← Indietro</button>
+    <h1>Altre impostazioni</h1>
+    <button class="linkbtn" id="theme-btn">Personaggio e colori</button>
+  </header>
+
+  <section class="sec" aria-labelledby="h-screen">
+    <h2 id="h-screen">Sullo schermo</h2>
+    <p class="lead">Valgono per tutte le modalità.</p>
+    <div class="rows">
+      <div class="r"><label for="mn-on">Scritte sotto il personaggio<small>Una riga che dice cosa sta facendo</small></label><span class="sw"><input type="checkbox" id="mn-on"><i></i></span></div>
+      <div class="r"><label for="aq">Passa da solo a «Tranquilla» se non succede niente da<small>Così la batteria della scheda non si consuma se te ne dimentichi. Un tocco la riporta com'era.</small></label>
+        <select id="aq"><option value="0">mai</option><option value="1">1 minuto</option><option value="2">2 minuti</option><option value="5">5 minuti</option><option value="10">10 minuti</option><option value="15">15 minuti</option><option value="30">30 minuti</option><option value="60">1 ora</option><option value="120">2 ore</option><option value="240">4 ore</option></select></div>
+      <div class="r"><label for="high">Avvisa quando la sessione supera</label>
+        <select id="high"><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="95">95%</option></select></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-legend">
+    <h2 id="h-legend">Cosa vuol dire ogni animazione</h2>
+    <p class="lead">Per ogni modalità, cosa significa ogni animazione e da dove arriva il segnale. La stessa frase compare sotto il personaggio.</p>
+    <div class="tabs" id="legend-tabs" role="tablist"></div>
+    <div id="legend"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-chars">
+    <h2 id="h-chars">Personaggi sulla scheda</h2>
+    <p class="lead">I personaggi di serie sono già sulla scheda. Le mascotte che crei tu si copiano da qui, con la scheda collegata: bastano pochi secondi e si fa una volta sola.</p>
+    <h3 class="subh">Nella memoria della scheda adesso</h3>
+    <div id="onb-list"><p class="lead">Collega la scheda per vedere cosa c'è.</p></div>
+    <div class="btns"><button class="btn q" id="onb-refresh">Guarda di nuovo</button></div>
+    <h3 class="subh">Copia le tue mascotte</h3>
+    <div id="bc-list"></div>
+    <div class="btns"><button class="btn" id="bc-go">Copia sulla scheda</button><span class="t" id="bc-text" style="align-self:center;color:var(--muted);font-size:14px"></span></div>
+    <div id="bc-bar" class="bar2" hidden><div id="bc-fill"></div></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-gift">
+    <h2 id="h-gift">Prepara per il regalo</h2>
+    <p class="lead">La scheda torna come nuova e si spegne. Alla prima accensione fa il tutorial con Clawd, che finisce con il codice QR per scaricare l'app; poi resta Clawd, e il resto si sceglie dall'app o dal menù. Dopo averlo premuto, scollega il cavo: ricollegandola al PC il tutorial partirebbe subito.</p>
+    <div class="btns"><button class="btn" id="gift-btn">Prepara la scheda per il regalo</button></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-cc">
+    <h2 id="h-cc">Claude Code</h2>
+    <p class="lead">Desk Buddy legge solo i nomi delle azioni di Claude Code e i consumi. Non legge mai le password né quello che scrivi.</p>
+    <div class="r"><span class="dot" id="cc-dot"></span><span class="t" id="cc-text">…</span><button class="btn" id="cc-btn">…</button></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-diag">
+    <h2 id="h-diag">Se qualcosa non va</h2>
+    <p class="lead">Controlla da dove arrivano i consumi e copia il rapporto da mandare a chi ti aiuta. Non contiene password né messaggi.</p>
+    <div class="btns"><button class="btn" id="diag-run">Controlla</button><button class="btn q" id="diag-copy" hidden>Copia il rapporto</button></div>
+    <pre id="diag-out" hidden></pre>
+    <details id="ev-box"><summary>Ultime cose successe</summary><div id="events"></div></details>
+  </section>
+
+  <div class="close">
+    <button class="btn q" id="quit-btn">Chiudi Desk Buddy</button>
+    <p>Se chiudi la finestra con la X, Desk Buddy resta acceso nell'icona vicino all'orologio. Questo pulsante lo chiude del tutto.</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  let S = null;
+
+  async function api(path, body) {
+    const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return r.json();
+  }
+  let tt;
+  function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2200); }
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); }
+    for (const k of kids) if (k != null) e.append(k);
+    return e;
+  }
+  DeskTheme.mount($("theme-btn"));
+
+  // ---------- legend: what each animation means in every mode, and where the signal comes from ----------
+  const LEG_TABS = [["auto", "Automatica"], ["pc", "Segue Claude"], ["remote", "Segue i consumi"], ["quiet", "Tranquilla"],
+                    ["giro", "Giro delle animazioni"], ["random", "A caso"], ["random_all", "A caso, tutti"], ["standard", "Umore dai consumi"]];
+  let SPR = {}, FACE = null;                                       // the current character's pictures, for the little images
+  const animName = id => ((S.anims || []).find(a => a.id === id) || { it: id }).it;
+  // the four older modes: built from your own lists (the same ones as in «Scegli le animazioni»)
+  function legendRows(tab) {
+    const lg = S.triggers || {}, c = S.custom || {};
+    if (tab === "giro") return (c.giro || []).map(a => ({ anim: a, name: animName(a), meaning: "una dopo l'altra", source: "a turno, con il nero in mezzo" }));
+    if (tab === "random" || tab === "random_all")
+      return (c.random || []).map(a => ({ anim: a, name: animName(a), meaning: tab === "random" ? "a caso" : "a caso, con un personaggio a caso", source: "ogni pochi secondi" }));
+    if (tab === "standard") {
+      const bands = (S.activity_cfg && S.activity_cfg.bands) || [], out = [];
+      bands.forEach((b, i) => (b.anims || []).forEach(a => out.push({ anim: a, name: animName(a), meaning: b.name.toLowerCase(),
+        source: i < bands.length - 1 ? "sessione fino al " + Math.round(b.upto) + "%" : "sessione quasi al limite" })));
+      return out;
+    }
+    return lg[tab] || [];
+  }
+  let legTab = "auto";
+  // where the signal comes from, in plain words (the technical name stays in the report of "Se qualcosa non va")
+  function plainSource(src) {
+    src = String(src || "");
+    if (/^Claude Code/.test(src)) return "da Claude Code";
+    if (/nessun hook/.test(src)) return "quando non succede niente";
+    if (/consumi/.test(src)) return "dai consumi";
+    if (/timer|orario|ora/.test(src)) return "dall'orologio";
+    if (/scheda|tocco/.test(src)) return "dalla scheda";
+    return src;
+  }
+  function renderLegend() {
+    const lg = S.triggers || {}, tabs = $("legend-tabs"), box = $("legend");
+    tabs.replaceChildren(...LEG_TABS.map(([k, t]) => {
+      const b = el("button", { text: t, role: "tab", "aria-selected": String(k === legTab) });
+      b.addEventListener("click", () => { legTab = k; renderLegend(); });
+      return b;
+    }));
+    box.replaceChildren(...legendRows(legTab).map(x => el("div", { class: "leg" },
+      x.anim ? DeskCustomize.thumb(SPR, FACE, x.anim, 44, 33) : el("span"),
+      el("div", {}, el("b", { text: x.meaning }), x.name ? el("span", { text: " · " + x.name }) : null),
+      el("em", { text: plainSource(x.source) }))));
+  }
+
+  // ---------- regalo ----------
+  $("gift-btn").addEventListener("click", async () => {
+    if (!(await DeskAsk("Preparare la scheda per il regalo? Torna come nuova (Clawd e il tutorial alla prima accensione) e si spegne.", "Prepara"))) return;
+    const r = await api("/api/board/gift", {});
+    toast(r.ok ? "Fatto: la scheda è pronta per il regalo. Ora scollega il cavo." : "Non riesco a raggiungere la scheda: collegala e riprova");
+  });
+
+  // ---------- sullo schermo ----------
+  function renderScreen() {
+    $("mn-on").checked = S.look.show_mn !== false;
+    $("high").value = String(S.thresholds.usage_high_pct || 80);
+    const aq = S.activity_cfg && S.activity_cfg.auto_quiet_min;
+    $("aq").value = String(aq == null ? 15 : aq);
+  }
+  $("aq").addEventListener("change", async e => { S.activity_cfg.auto_quiet_min = +e.target.value; await api("/api/activity", { auto_quiet_min: +e.target.value }); toast("Salvato"); });
+  $("mn-on").addEventListener("change", async e => { await api("/api/look", { show_mn: e.target.checked }); toast(e.target.checked ? "Scritte accese" : "Scritte spente"); });
+  $("high").addEventListener("change", async e => { await api("/api/thresholds", { usage_high_pct: +e.target.value }); toast("Salvato"); });
+
+  // ---------- Claude Code ----------
+  function renderClaude() {
+    const c = S.claude || {}, full = c.ok && c.hooks.length === c.hooks_total && c.statusline;
+    $("cc-dot").className = "dot " + (!c.ok ? "crit" : full ? "ok" : "warn");
+    $("cc-text").textContent = !c.ok ? "Non riesco a leggere le impostazioni di Claude Code" : full ? "Collegato" : "Non ancora collegato";
+    $("cc-btn").textContent = full ? "Scollega" : "Collega";
+    $("cc-btn").className = full ? "btn q" : "btn";
+    $("cc-btn").hidden = !c.ok;
+    $("cc-btn").dataset.on = full ? "1" : "";
+  }
+  $("cc-btn").addEventListener("click", async () => {
+    const on = $("cc-btn").dataset.on === "1";
+    const r = await api(on ? "/api/claude/uninstall" : "/api/claude/install", {});
+    if (!r.ok) { toast("Errore: " + r.error); return; }
+    S.claude = r.status; renderClaude(); toast(on ? "Scollegato" : "Collegato: riapri Claude Code");
+  });
+
+  // ---------- se qualcosa non va ----------
+  $("diag-run").addEventListener("click", async () => {
+    const out = $("diag-out"); out.hidden = false; out.textContent = "Controllo in corso… (qualche secondo)";
+    const r = await api("/api/diag", {}); out.textContent = r.report; $("diag-copy").hidden = false;
+  });
+  $("diag-copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText($("diag-out").textContent); toast("Copiato"); }
+    catch (e) { const g = document.createRange(); g.selectNodeContents($("diag-out")); getSelection().removeAllRanges(); getSelection().addRange(g); toast("Premi Ctrl+C"); }
+  });
+  async function renderEvents() {
+    const log = (await api("/api/state")).log || [], groups = [];
+    for (const e of log) {      // newest first: fold repeats of the same thing into one line
+      const key = e.signal + "|" + JSON.stringify(e.outcome && (e.outcome.anim || e.outcome.why));
+      const g = groups[groups.length - 1];
+      if (g && g.key === key) g.n++; else groups.push({ key, e, n: 1 });
+    }
+    const box = $("events"); box.replaceChildren();
+    if (!groups.length) { box.append(el("div", { class: "ev", text: "Ancora niente." })); return; }
+    groups.slice(0, 20).forEach(g => box.append(el("div", { class: "ev" }, el("span", { class: "t", text: g.e.time.slice(0, 5) }), el("span", { text: g.e.it }), el("span", { class: "n", text: g.n > 1 ? "×" + g.n : "" }))));
+  }
+  $("ev-box").addEventListener("toggle", () => { if ($("ev-box").open) renderEvents(); });
+
+  // ---------- chiudi ----------
+  $("quit-btn").addEventListener("click", async () => {
+    if (!(await DeskAsk("Chiudere Desk Buddy? Il personaggio e i consumi si fermano finché non lo riapri.", "Chiudi"))) return;
+    const r = await api("/api/quit", {}).catch(() => ({ ok: true }));
+    document.body.replaceChildren(Object.assign(document.createElement("p"), { textContent: r.ok ? "Desk Buddy è stato chiuso." : "Non riesco a chiuderlo da qui: usa l'icona in basso vicino all'orologio.", style: "padding:40px;text-align:center;font-family:system-ui" }));
+  });
+
+  // ---------- characters on the board ----------
+  let BC = null;
+  // ---------- what is in the board's memory, with a button to take each one away ----------
+  const BUILT = { clawd: "Clawd", robot: "Robot", cats: "Gatto", dogs: "Cagnolino", penguins: "Pinguino", pandas: "Panda", chiaretta: "Chiaretta" };
+  async function renderOnBoard() {
+    const box = $("onb-list");
+    box.replaceChildren(el("p", { class: "lead", text: "Guardo cosa c'è sulla scheda…" }));
+    const r = await api("/api/board/list").catch(() => ({ ok: false, error: "l'app non risponde" }));
+    if (!r.ok) { box.replaceChildren(el("p", { class: "lead", text: r.error || "Non riesco a leggere la scheda" })); return; }
+    if (!r.chars.length) { box.replaceChildren(el("p", { class: "lead", text: "Nessun personaggio in più: ci sono solo quelli di serie." })); return; }
+    box.replaceChildren(...r.chars.map(c => {
+      const built = BUILT[c.id];
+      const b = el("button", { class: "btn q", text: "Togli" });
+      b.addEventListener("click", async () => {
+        if (!(await DeskAsk("Togliere «" + (built || c.id) + "» dalla memoria della scheda?", "Togli"))) return;
+        b.disabled = true;
+        const x = await api("/api/board/remove", { id: c.id });
+        toast(x.ok ? "Tolto dalla scheda" : (x.error || "Non riesco"));
+        renderOnBoard();
+      });
+      return el("div", { class: "onb" }, el("span", { class: "t" }, (built || c.id) + " ",
+        el("small", { text: Math.round(c.bytes / 1024) + " KB" + (built ? " · copia vecchia: è già nel firmware, puoi toglierla" : "") })), b);
+    }), el("p", { class: "lead", style: "margin-top:8px", text: "Spazio libero: " + Math.round((r.free || 0) / 1024) + " KB" }));
+  }
+  $("onb-refresh").addEventListener("click", renderOnBoard);
+
+  function renderChars(inst) {
+    inst = inst || (BC && BC.install) || {};
+    const list = $("bc-list");
+    if (BC && !list.dataset.done) {
+      list.dataset.done = "1";
+      const BUILT = ["clawd", "robot", "cats", "dogs", "penguins", "pandas", "chiaretta"];   // these are already in the board's firmware
+      const mine = BC.available.filter(a => !BUILT.includes(a.id));
+      if (!mine.length) { list.append(el("p", { class: "lead", text: "Non hai ancora mascotte tue: le crei da «Personaggio e colori»." })); $("bc-go").hidden = true; }
+      for (const a of mine) {
+        const l = el("label", { class: "check" });
+        const c = el("input", { type: "checkbox" }); c.checked = true; c.dataset.id = a.id;
+        l.append(c, a.name + " · " + Math.round(a.bytes / 1024) + " KB");
+        list.append(l);
+      }
+    }
+    const run = !!inst.running, pct = inst.total ? Math.round(100 * inst.done / inst.total) : 0;
+    $("bc-go").disabled = run; $("bc-bar").hidden = !run; $("bc-fill").style.width = pct + "%";
+    $("bc-text").textContent = run ? "Copio " + (inst.item || "…") + " · " + pct + "%"
+      : inst.error ? inst.error
+      : inst.finished_at ? "Fatto: " + inst.installed + " copiati, " + inst.skipped + " già presenti"
+      : BC && !BC.connected ? "Collega la scheda per copiare" : "";
+  }
+  $("bc-go").addEventListener("click", async () => {
+    const ids = [...document.querySelectorAll("#bc-list input:checked")].map(c => c.dataset.id);
+    if (!ids.length) { toast("Scegli almeno un personaggio"); return; }
+    const r = await api("/api/board/install", { ids });
+    if (!r.ok) toast(r.error || "Già in corso");
+  });
+
+  // ---------- live ----------
+  function connect() {
+    const es = new EventSource("/api/events");
+    es.onmessage = m => {
+      const ev = JSON.parse(m.data);
+      if (ev.kind === "board_install") { if (BC) BC.install = ev.data; renderChars(ev.data); }
+      else if (ev.kind === "device" && BC) { BC.connected = !!ev.data.link; renderChars(); }
+    };
+  }
+  (async function init() {
+    S = await api("/api/state");
+    try { const sp = await api("/api/sprites?set=" + encodeURIComponent(DeskTheme.current().sprites)); SPR = sp.sprites || {}; FACE = (sp.meta || {}).face; } catch (e) { /* no pictures */ }
+    renderScreen(); renderLegend(); renderClaude(); connect();
+    try { BC = await api("/api/board/state"); renderChars(); if (BC.connected) renderOnBoard(); } catch (e) { /* app closed */ }
+  })();
+})();
+</script>
+</body>
+</html>

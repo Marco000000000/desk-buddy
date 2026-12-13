@@ -1,0 +1,154 @@
+{
+  "_info": "Sprite di Desk Buddy: un PNG orizzontale per animazione, fotogrammi quadrati affiancati. Sprite originali «Bit», CC0.",
+  "size": 32,
+  "walking": {
+    "file": "walking.png",
+    "frames": 8,
+    "fps": 8,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "crab_walking": {
+    "file": "crab_walking.png",
+    "frames": 8,
+    "fps": 10,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "waving": {
+    "file": "waving.png",
+    "frames": 6,
+    "fps": 8,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "jumping": {
+    "file": "jumping.png",
+    "frames": 10,
+    "fps": 12,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "jumping_happy": {
+    "file": "jumping_happy.png",
+    "frames": 8,
+    "fps": 10,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "pointing": {
+    "file": "pointing.png",
+    "frames": 6,
+    "fps": 6,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "dancing": {
+    "file": "dancing.png",
+    "frames": 8,
+    "fps": 8,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "laptop": {
+    "file": "laptop.png",
+    "frames": 6,
+    "fps": 6,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "cloud": {
+    "file": "cloud.png",
+    "frames": 8,
+    "fps": 6,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "magnifier": {
+    "file": "magnifier.png",
+    "frames": 8,
+    "fps": 6,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "racing_car": {
+    "file": "racing_car.png",
+    "frames": 6,
+    "fps": 12,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "trumpet": {
+    "file": "trumpet.png",
+    "frames": 6,
+    "fps": 6,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "basketball": {
+    "file": "basketball.png",
+    "frames": 8,
+    "fps": 10,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "skateboard": {
+    "file": "skateboard.png",
+    "frames": 8,
+    "fps": 10,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "soccer": {
+    "file": "soccer.png",
+    "frames": 8,
+    "fps": 10,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "sailing": {
+    "file": "sailing.png",
+    "frames": 8,
+    "fps": 6,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "lurking": {
+    "file": "lurking.png",
+    "frames": 12,
+    "fps": 6,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "face": {
+    "file": "face.png",
+    "frames": 10,
+    "fps": 4,
+    "w": 32,
+    "h": 32
+  },
+  "sleep": {
+    "file": "sleep.png",
+    "frames": 8,
+    "fps": 3,
+    "w": 32,
+    "h": 32
+  }
+}

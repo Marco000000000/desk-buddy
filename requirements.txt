@@ -1,0 +1,8 @@
+# pyserial/bleak: only to talk to the board. pillow: only to import GIFs as mascots.
+# The app runs without any of them (virtual screen only, built-in mascots, page in the browser).
+pyserial>=3.5
+bleak>=0.22
+pillow>=10
+# la finestra dell'app e l'icona nell'area di notifica (senza: l'app si apre nel browser)
+pywebview>=5; sys_platform == "win32"
+pystray>=0.19

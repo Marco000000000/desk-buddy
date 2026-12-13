@@ -1,0 +1,96 @@
+{
+  "character": "dogs",
+  "items": {
+    "walking": {
+      "id": "dogs/walking",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "waving": {
+      "id": "dogs/waving",
+      "size": 3160,
+      "crc": "2144df1c"
+    },
+    "jumping": {
+      "id": "dogs/jumping",
+      "size": 5216,
+      "crc": "2144df1c"
+    },
+    "jumping_happy": {
+      "id": "dogs/jumping_happy",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "dancing": {
+      "id": "dogs/dancing",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "laptop": {
+      "id": "dogs/laptop",
+      "size": 3160,
+      "crc": "2144df1c"
+    },
+    "sleep": {
+      "id": "dogs/sleep",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "lurking": {
+      "id": "dogs/lurking",
+      "size": 6244,
+      "crc": "2144df1c"
+    },
+    "crab_walking": {
+      "id": "dogs/crab_walking",
+      "size": 5212,
+      "crc": "2144df1c"
+    },
+    "pointing": {
+      "id": "dogs/pointing",
+      "size": 5724,
+      "crc": "2144df1c"
+    },
+    "cloud": {
+      "id": "dogs/cloud",
+      "size": 6428,
+      "crc": "2144df1c"
+    },
+    "magnifier": {
+      "id": "dogs/magnifier",
+      "size": 5532,
+      "crc": "2144df1c"
+    },
+    "racing_car": {
+      "id": "dogs/racing_car",
+      "size": 6028,
+      "crc": "2144df1c"
+    },
+    "trumpet": {
+      "id": "dogs/trumpet",
+      "size": 5724,
+      "crc": "2144df1c"
+    },
+    "basketball": {
+      "id": "dogs/basketball",
+      "size": 9076,
+      "crc": "2144df1c"
+    },
+    "skateboard": {
+      "id": "dogs/skateboard",
+      "size": 7496,
+      "crc": "2144df1c"
+    },
+    "soccer": {
+      "id": "dogs/soccer",
+      "size": 7776,
+      "crc": "2144df1c"
+    },
+    "sailing": {
+      "id": "dogs/sailing",
+      "size": 8236,
+      "crc": "2144df1c"
+    }
+  },
+  "total": 101764
+}

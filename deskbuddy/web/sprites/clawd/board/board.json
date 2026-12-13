@@ -1,0 +1,11 @@
+{
+  "character": "clawd",
+  "items": {
+    "sleep": {
+      "id": "clawd/sleep",
+      "size": 3564,
+      "crc": "2144df1c"
+    }
+  },
+  "total": 3564
+}

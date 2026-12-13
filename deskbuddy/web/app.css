@@ -1,0 +1,65 @@
+/* Desk Buddy: one look for both pages.
+   The colours come from the theme (theme.js sets --bg --card --ink --muted --line --accent ...).
+   The typeface is the board's: Free Sans, whose twins are Helvetica and Arial. Two weights only, like the board. */
+:root {
+  --bg: #f1f0ec; --card: #ffffff; --ink: #1d1f22; --muted: #66696e; --line: #dcdad4; --field: #f6f5f2;
+  --accent: #c8641e; --accent-ink: #ffffff; --soft: #f6e4d6; --track: #e6e4df;
+  --ok: #237a4b; --warn: #a86a12; --crit: #b83a2e;
+  --board: #e3b52c;                       /* the board's yellow circuit board, around the screen */
+  --radius: 14px;
+  --font: "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "FreeSans", sans-serif;
+  /* the little screen is always the board's: black, with its grey card */
+  --scr: #000000; --scr-card: #1b1d1b; --scr-ink: #faf9f5; --scr-muted: #b0aea5; --scr-track: #2e302e;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15.5px; line-height: 1.45; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 500px; margin: 0 auto; padding: 18px 18px 28px; }
+
+/* top bar: the name and the way to the other page */
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.top h1 { margin: 0; font-size: 18px; font-weight: 700; flex: 1; }
+.top a, .linkbtn { color: var(--muted); font-size: 14px; text-decoration: none; background: none; border: 0; padding: 4px 0; cursor: pointer; }
+.top a:hover, .linkbtn:hover { color: var(--ink); text-decoration: underline; }
+
+/* sections: a heading, one plain sentence, then rows. No boxes: space and a hairline keep them apart */
+.sec { padding: 22px 0 6px; border-top: 1px solid var(--line); }
+.sec > h2 { margin: 0; font-size: 18px; font-weight: 700; }
+.sec > .lead { margin: 2px 0 10px; color: var(--muted); font-size: 14px; max-width: 62ch; }
+.rows { display: grid; }
+.r { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.r:last-child { border-bottom: 0; }
+.r > label, .r > .t { flex: 1; min-width: 0; }
+.r small { display: block; color: var(--muted); font-size: 13px; }
+select { background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 6px 28px 6px 10px; }
+.r > select { max-width: 58%; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.crit { background: var(--crit); }
+
+/* buttons: one strong (the accent), one quiet */
+.btn { border: 0; background: var(--accent); color: var(--accent-ink); padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 14px; }
+.btn.q { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 400; }
+.btn.q:hover { border-color: var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 0 4px; }
+
+/* segmented choice (how the board is connected) */
+.seg { display: inline-flex; flex-wrap: wrap; background: var(--track); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 14px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+
+/* switch */
+.sw { position: relative; width: 42px; height: 24px; flex: none; }
+.sw input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sw i { position: absolute; inset: 0; background: var(--track); border-radius: 999px; transition: background .15s; pointer-events: none; }
+.sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.sw input:checked + i { background: var(--accent); }
+.sw input:checked + i::after { transform: translateX(18px); }
+.sw input:focus-visible + i { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 999px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90vw; z-index: 20; }
+.toast.on { opacity: 1; }
+details > summary { cursor: pointer; color: var(--muted); font-size: 14px; padding: 8px 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+#dt-deco { display: none !important; }    /* no floating decorations: they made the page busy */

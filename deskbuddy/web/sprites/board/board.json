@@ -1,0 +1,96 @@
+{
+  "character": "robot",
+  "items": {
+    "walking": {
+      "id": "robot/walking",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "crab_walking": {
+      "id": "robot/crab_walking",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "waving": {
+      "id": "robot/waving",
+      "size": 3160,
+      "crc": "2144df1c"
+    },
+    "jumping": {
+      "id": "robot/jumping",
+      "size": 5216,
+      "crc": "2144df1c"
+    },
+    "jumping_happy": {
+      "id": "robot/jumping_happy",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "pointing": {
+      "id": "robot/pointing",
+      "size": 3160,
+      "crc": "2144df1c"
+    },
+    "dancing": {
+      "id": "robot/dancing",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "laptop": {
+      "id": "robot/laptop",
+      "size": 3160,
+      "crc": "2144df1c"
+    },
+    "cloud": {
+      "id": "robot/cloud",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "magnifier": {
+      "id": "robot/magnifier",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "racing_car": {
+      "id": "robot/racing_car",
+      "size": 3160,
+      "crc": "2144df1c"
+    },
+    "trumpet": {
+      "id": "robot/trumpet",
+      "size": 3160,
+      "crc": "2144df1c"
+    },
+    "basketball": {
+      "id": "robot/basketball",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "skateboard": {
+      "id": "robot/skateboard",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "soccer": {
+      "id": "robot/soccer",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "sailing": {
+      "id": "robot/sailing",
+      "size": 4188,
+      "crc": "2144df1c"
+    },
+    "lurking": {
+      "id": "robot/lurking",
+      "size": 6244,
+      "crc": "2144df1c"
+    },
+    "sleep": {
+      "id": "robot/sleep",
+      "size": 4188,
+      "crc": "2144df1c"
+    }
+  },
+  "total": 73328
+}

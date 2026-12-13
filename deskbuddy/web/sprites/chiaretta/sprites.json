@@ -1,0 +1,204 @@
+{
+  "_info": "Mascotte «Chiaretta» di Desk Buddy: sprite originali, CC0.",
+  "size": 32,
+  "fallback": "walking",
+  "meta": {
+    "name": "Chiaretta",
+    "emoji": "👧",
+    "title": "Desk Chiaretta",
+    "say": {
+      "waving": "Ciao!",
+      "dancing": "Balliamo!",
+      "jumping_happy": "Evviva!",
+      "walking": "Passeggiata",
+      "laptop": "Al lavoro!",
+      "sleep": "Zzz…",
+      "lurking": "Cucù!",
+      "face": "Mh?",
+      "crab_walking": "Passetti di lato",
+      "pointing": "Ehi, guarda!",
+      "cloud": "Su una nuvola lilla",
+      "magnifier": "Chiaretta detective",
+      "racing_car": "In macchina!",
+      "trumpet": "Canta!",
+      "basketball": "Calcio balilla!",
+      "skateboard": "Skate!",
+      "soccer": "Gol!",
+      "sailing": "Capitana Chiaretta"
+    },
+    "icons": {
+      "waving": "👋",
+      "dancing": "🎶",
+      "jumping_happy": "🎉",
+      "walking": "🚶",
+      "laptop": "💻",
+      "sleep": "💤",
+      "lurking": "👀",
+      "face": "🙂",
+      "crab_walking": "↔️",
+      "pointing": "👉",
+      "cloud": "🌧️",
+      "magnifier": "🔍",
+      "racing_car": "🚗",
+      "trumpet": "🎤",
+      "basketball": "⚽",
+      "skateboard": "🛹",
+      "soccer": "⚽",
+      "sailing": "⛵"
+    },
+    "face": {
+      "bg": "#ffd6b8",
+      "eye": "#6e4024"
+    }
+  },
+  "walking": {
+    "file": "walking.png",
+    "frames": 8,
+    "fps": 7.41,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "waving": {
+    "file": "waving.png",
+    "frames": 6,
+    "fps": 8.43,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "jumping": {
+    "file": "jumping.png",
+    "frames": 10,
+    "fps": 5.68,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "jumping_happy": {
+    "file": "jumping_happy.png",
+    "frames": 8,
+    "fps": 4.54,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "dancing": {
+    "file": "dancing.png",
+    "frames": 8,
+    "fps": 4.0,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "laptop": {
+    "file": "laptop.png",
+    "frames": 10,
+    "fps": 4.02,
+    "w": 40,
+    "h": 37,
+    "pingpong": true
+  },
+  "sleep": {
+    "file": "sleep.png",
+    "frames": 8,
+    "fps": 3,
+    "w": 40,
+    "h": 37
+  },
+  "lurking": {
+    "file": "lurking.png",
+    "frames": 24,
+    "fps": 5.54,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "face": {
+    "file": "face.png",
+    "frames": 10,
+    "fps": 4,
+    "w": 32,
+    "h": 32
+  },
+  "crab_walking": {
+    "file": "crab_walking.png",
+    "frames": 8,
+    "fps": 4.95,
+    "w": 40,
+    "h": 32,
+    "pingpong": true
+  },
+  "pointing": {
+    "file": "pointing.png",
+    "frames": 8,
+    "fps": 4.0,
+    "w": 44,
+    "h": 32,
+    "pingpong": true
+  },
+  "cloud": {
+    "file": "cloud.png",
+    "frames": 8,
+    "fps": 4.0,
+    "w": 44,
+    "h": 36,
+    "pingpong": true
+  },
+  "magnifier": {
+    "file": "magnifier.png",
+    "frames": 8,
+    "fps": 4.0,
+    "w": 40,
+    "h": 34,
+    "pingpong": true
+  },
+  "racing_car": {
+    "file": "racing_car.png",
+    "frames": 6,
+    "fps": 4.0,
+    "w": 55,
+    "h": 36,
+    "pingpong": true
+  },
+  "trumpet": {
+    "file": "trumpet.png",
+    "frames": 8,
+    "fps": 4.0,
+    "w": 44,
+    "h": 32,
+    "pingpong": true
+  },
+  "basketball": {
+    "file": "basketball.png",
+    "frames": 10,
+    "fps": 4.0,
+    "w": 52,
+    "h": 37,
+    "pingpong": true
+  },
+  "skateboard": {
+    "file": "skateboard.png",
+    "frames": 10,
+    "fps": 4.0,
+    "w": 40,
+    "h": 37,
+    "pingpong": true
+  },
+  "soccer": {
+    "file": "soccer.png",
+    "frames": 10,
+    "fps": 4.0,
+    "w": 48,
+    "h": 32,
+    "pingpong": true
+  },
+  "sailing": {
+    "file": "sailing.png",
+    "frames": 8,
+    "fps": 4.0,
+    "w": 55,
+    "h": 37,
+    "pingpong": true
+  }
+}

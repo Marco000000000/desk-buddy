@@ -1,0 +1,204 @@
+{
+  "_info": "Mascotte «Cagnolino» di Desk Buddy: sprite originali, CC0.",
+  "size": 32,
+  "fallback": "walking",
+  "meta": {
+    "name": "Cagnolino",
+    "emoji": "🐶",
+    "title": "Desk Cucciolo 🦴",
+    "say": {
+      "waving": "Bau bau!",
+      "dancing": "Scodinzolo!",
+      "jumping_happy": "Evviva, bau!",
+      "walking": "A spasso!",
+      "laptop": "Bau al lavoro",
+      "sleep": "Zzz… bau",
+      "lurking": "Cucù!",
+      "face": "Bau?",
+      "crab_walking": "Bau di lato!",
+      "pointing": "Bau, guarda!",
+      "cloud": "Su una nuvola, bau",
+      "magnifier": "Cane investigatore",
+      "racing_car": "Fuoristrada! Bau!",
+      "trumpet": "Batteria! Bau!",
+      "basketball": "Palla! Bau!",
+      "skateboard": "Skate-cane!",
+      "soccer": "Gol! Bau!",
+      "sailing": "Cane pirata!"
+    },
+    "icons": {
+      "waving": "🐶",
+      "dancing": "🎶",
+      "jumping_happy": "🦴",
+      "walking": "🐾",
+      "laptop": "🐕",
+      "sleep": "💤",
+      "lurking": "🙈",
+      "face": "🐶",
+      "crab_walking": "↔️",
+      "pointing": "👉",
+      "cloud": "🌧️",
+      "magnifier": "🔍",
+      "racing_car": "🚙",
+      "trumpet": "🥁",
+      "basketball": "🏀",
+      "skateboard": "🛹",
+      "soccer": "⚽",
+      "sailing": "🏴‍☠️"
+    },
+    "face": {
+      "bg": "#deaa6e",
+      "eye": "#3c2832"
+    }
+  },
+  "walking": {
+    "file": "walking.png",
+    "frames": 8,
+    "fps": 7.41,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "waving": {
+    "file": "waving.png",
+    "frames": 6,
+    "fps": 8.43,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "jumping": {
+    "file": "jumping.png",
+    "frames": 10,
+    "fps": 5.68,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "jumping_happy": {
+    "file": "jumping_happy.png",
+    "frames": 8,
+    "fps": 4.54,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "dancing": {
+    "file": "dancing.png",
+    "frames": 8,
+    "fps": 4.0,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "laptop": {
+    "file": "laptop.png",
+    "frames": 12,
+    "fps": 4.82,
+    "w": 38,
+    "h": 32,
+    "pingpong": true
+  },
+  "sleep": {
+    "file": "sleep.png",
+    "frames": 8,
+    "fps": 3,
+    "w": 32,
+    "h": 32
+  },
+  "lurking": {
+    "file": "lurking.png",
+    "frames": 24,
+    "fps": 5.54,
+    "w": 32,
+    "h": 32,
+    "pingpong": true
+  },
+  "face": {
+    "file": "face.png",
+    "frames": 10,
+    "fps": 4,
+    "w": 32,
+    "h": 32
+  },
+  "crab_walking": {
+    "file": "crab_walking.png",
+    "frames": 8,
+    "fps": 4.95,
+    "w": 40,
+    "h": 32,
+    "pingpong": true
+  },
+  "pointing": {
+    "file": "pointing.png",
+    "frames": 8,
+    "fps": 4.0,
+    "w": 44,
+    "h": 32,
+    "pingpong": true
+  },
+  "cloud": {
+    "file": "cloud.png",
+    "frames": 8,
+    "fps": 4.0,
+    "w": 44,
+    "h": 36,
+    "pingpong": true
+  },
+  "magnifier": {
+    "file": "magnifier.png",
+    "frames": 8,
+    "fps": 4.0,
+    "w": 40,
+    "h": 34,
+    "pingpong": true
+  },
+  "racing_car": {
+    "file": "racing_car.png",
+    "frames": 6,
+    "fps": 4.0,
+    "w": 55,
+    "h": 36,
+    "pingpong": true
+  },
+  "trumpet": {
+    "file": "trumpet.png",
+    "frames": 8,
+    "fps": 4.0,
+    "w": 44,
+    "h": 32,
+    "pingpong": true
+  },
+  "basketball": {
+    "file": "basketball.png",
+    "frames": 12,
+    "fps": 4.0,
+    "w": 44,
+    "h": 34,
+    "pingpong": true
+  },
+  "skateboard": {
+    "file": "skateboard.png",
+    "frames": 10,
+    "fps": 4.0,
+    "w": 40,
+    "h": 37,
+    "pingpong": true
+  },
+  "soccer": {
+    "file": "soccer.png",
+    "frames": 10,
+    "fps": 4.0,
+    "w": 48,
+    "h": 32,
+    "pingpong": true
+  },
+  "sailing": {
+    "file": "sailing.png",
+    "frames": 8,
+    "fps": 4.0,
+    "w": 55,
+    "h": 37,
+    "pingpong": true
+  }
+}

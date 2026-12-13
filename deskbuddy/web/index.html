@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desk Buddy</title>
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+<script src="/customize.js"></script>
+<style>
+/* ---------- the board, drawn as it is: yellow circuit board, black 4:3 screen, the grey usage card on top ---------- */
+.device { margin: 0 0 6px; }
+.bezel { background: #dcae2c; border-radius: 18px; padding: 14px 16px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.14), inset 0 -3px 0 rgba(0,0,0,.08); }   /* the board's own yellow */
+.screen { position: relative; aspect-ratio: 4 / 3; background: var(--scr); border-radius: 6px; overflow: hidden; color: var(--scr-ink); }
+.ucard { position: absolute; left: 2%; right: 2%; top: 2.5%; background: var(--scr-card); border-radius: 12px; padding: 9px 12px 10px; display: grid; gap: 4px; }
+.urow { display: flex; align-items: baseline; gap: 10px; font-size: 13.5px; }
+.urow b { font-weight: 700; }
+.urow .rs { color: var(--scr-muted); flex: 1; font-size: 13px; }
+.urow .pct { font-weight: 700; font-size: 19px; font-variant-numeric: tabular-nums; }
+.bar { height: 7px; border-radius: 999px; background: var(--scr-track); overflow: hidden; margin-bottom: 4px; }
+.bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: #788c5d; transition: width .6s, background .3s; }
+.bar i.mid { background: #d9a05b; } .bar i.high { background: #c0392b; }
+#cv { position: absolute; left: 0; right: 0; bottom: 0; top: 43%; width: 100%; height: 57%; display: block; image-rendering: pixelated; filter: var(--mascot-filter, none); }
+.screen.nocard #cv { top: 0; height: 100%; }
+.screen.nocard .ucard { display: none; }
+.say { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; pointer-events: none; }
+.say span { display: inline-flex; align-items: center; gap: 8px; background: var(--scr-card); color: var(--scr-ink); padding: 5px 14px 5px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 700; max-width: 92%; }
+.say span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }   /* the board's dot */
+.say span:empty { display: none; }
+.warnline { position: absolute; left: 0; right: 0; bottom: 42px; text-align: center; display: none; }
+.warnline span { background: #f2c14e; color: #3a2a00; padding: 2px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.alert { position: absolute; inset: 0; display: none; place-items: center; background: var(--accent); color: var(--accent-ink); font-size: 22px; font-weight: 700; text-align: center; padding: 20px; cursor: pointer; }
+.alert.on { display: grid; }
+.alert small { display: block; font-size: 13px; font-weight: 400; opacity: .9; margin-top: 6px; }
+.fresh { color: var(--muted); font-size: 13px; margin: 8px 2px 0; }
+
+/* status under the board */
+.status { display: grid; gap: 2px; margin: 10px 0 4px; }
+.status .r { min-height: 38px; border: 0; padding: 2px 0; }
+
+/* little always-on-top window: only the screen */
+html.pip .wrap, html.pip .toast { display: none !important; }
+html.pip, html.pip body { overflow: hidden; background: #000 !important; }
+html.pip .screen { position: fixed; inset: 0; aspect-ratio: auto; border-radius: 0; }
+html.pip .ucard, html.pip .say, html.pip .warnline { display: none !important; }
+html.pip #cv { top: 0; height: 100%; }
+
+/* modes: a list of choices, each says in plain words what the screen will do */
+.modes { display: grid; }
+.mopt { display: grid; grid-template-columns: 22px 1fr; gap: 0 10px; align-items: start; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 11px 0; cursor: pointer; }
+.mopt::before { content: ""; grid-row: 1 / 3; width: 18px; height: 18px; margin-top: 1px; border-radius: 50%; border: 2px solid var(--line); box-sizing: border-box; }
+.mopt[aria-pressed="true"]::before { border: 6px solid var(--accent); }
+.mopt b { font-weight: 700; }
+.mopt small { color: var(--muted); font-size: 13.5px; }
+.mopt:hover b { text-decoration: underline; }
+.subh { margin: 18px 0 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+.oldm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 0 2px; font-size: 13.5px; color: var(--muted); }
+.chip { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 3px 11px; font-size: 13.5px; cursor: pointer; color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.now { margin: 10px 0 0; padding: 8px 12px; background: var(--soft); border-radius: 10px; font-size: 14px; }
+.mset { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 14px 8px; }
+.mset[hidden] { display: none; }
+.mset h3 { margin: 10px 0 2px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.mset .hint { margin: 0 0 4px; color: var(--muted); font-size: 13.5px; }
+
+/* "make it do something": the 19 animations, each with its own little picture */
+.acts { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+.act { display: grid; justify-items: center; gap: 4px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 8px 4px 7px; cursor: pointer; font-size: 13px; }
+.act:hover { border-color: var(--accent); }
+.act:active { transform: scale(.96); }
+.act { overflow-wrap: anywhere; hyphens: auto; line-height: 1.2; text-align: center; }
+.act canvas { width: 56px; height: 42px; image-rendering: pixelated; filter: var(--mascot-filter, none); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 id="title">Desk Buddy</h1>
+    <button class="linkbtn" id="theme-btn">Personaggio e colori</button>
+    <button class="linkbtn" onclick="location.href='/advanced'">Altre impostazioni</button>
+  </header>
+
+  <section class="device" aria-label="La scheda">
+    <div class="bezel">
+      <div class="screen" id="stage">
+        <div class="ucard" aria-label="Consumi">
+          <div class="urow"><b>Sessione</b><span class="rs" id="r-ses"></span><span class="pct" id="p-ses">—</span></div>
+          <div class="bar"><i id="b-ses"></i></div>
+          <div class="urow"><b>Settimana</b><span class="rs" id="r-week"></span><span class="pct" id="p-week">—</span></div>
+          <div class="bar"><i id="b-week"></i></div>
+        </div>
+        <canvas id="cv" aria-hidden="true"></canvas>
+        <div class="warnline" id="warnline"><span>si consuma in fretta</span></div>
+        <div class="say"><span id="say"></span></div>
+        <div class="alert" id="alert" role="button" tabindex="0"></div>
+      </div>
+    </div>
+    <p class="fresh" id="fresh" role="status"></p>
+  </section>
+
+  <div class="status">
+    <div class="r"><span class="dot" id="dev-dot"></span><span class="t" id="dev-text">…</span>
+      <button class="btn q" id="rot-btn" title="Gira lo schermo della scheda di un quarto di giro">Ruota lo schermo</button>
+      <button class="btn q" id="reboot-btn" hidden title="Se qualcosa si è bloccato: la scheda si spegne e si riaccende">Riavvia</button>
+      <button class="btn q" id="off-btn" hidden>Spegni la scheda</button></div>
+    <div class="r"><span class="dot" id="cc-dot"></span><span class="t" id="cc-text">…</span><button class="btn" id="cc-btn" hidden>Collega</button></div>
+  </div>
+  <div class="btns" style="padding-top:0"><button class="btn q" id="pip-btn">Tieni lo schermo sempre in vista</button></div>
+
+  <section class="sec" aria-labelledby="h-mode">
+    <h2 id="h-mode">Cosa mostra lo schermo</h2>
+    <p class="lead">Scegli come si comporta il personaggio. Le impostazioni della scelta sono subito sotto.</p>
+    <div id="mode-seg"><div class="modes" role="group" aria-label="Modalità" id="mode-cards"></div></div>
+    <h3 class="subh">Altre modalità</h3>
+    <div class="modes" role="group" aria-label="Altre modalità" id="mode-old"></div>
+    <p class="now" id="mode-why" hidden></p>
+    <div class="mset" id="mode-box">
+      <h3 id="mode-title"></h3>
+      <p class="hint" id="mode-hint"></p>
+      <div id="mode-extra" hidden>
+        <div class="r"><label for="mode-every">Cambia animazione ogni</label>
+          <select id="mode-every"><option value="5">5 secondi</option><option value="10">10 secondi</option><option value="20">20 secondi</option><option value="30">30 secondi</option><option value="60">1 minuto</option></select></div>
+        <div id="mode-chars" hidden><div class="hint" style="margin-top:8px">Personaggi che si danno il cambio:</div><div class="chips" id="mode-chips"></div></div>
+      </div>
+      <div class="rows" id="mode-set" aria-label="Impostazioni della modalità"></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-acts">
+    <h2 id="h-acts">Fagli fare qualcosa</h2>
+    <p class="lead">Tocca un'animazione: la fa subito, qui e sulla scheda.</p>
+    <div class="acts" id="acts"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-link">
+    <h2 id="h-link">Collegamento con la scheda</h2>
+    <p class="lead">Di solito va bene «Automatico»: usa il cavo se c'è, altrimenti il Bluetooth.</p>
+    <div class="seg" role="group" aria-label="Collegamento della scheda" id="dev-mode">
+      <button data-v="auto">Automatico</button><button data-v="usb">Cavo USB</button><button data-v="ble">Bluetooth</button><button data-v="off">Non collegare</button>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const S = { data: null, theme: "robot", idle: "walking" };
+
+  // what the buttons do: [anim, label, default icon, default caption]; a mascot's own meta overrides icon + caption
+  const ACTS = [
+    ["waving", "Saluta", "👋", "Ciao!"],
+    ["dancing", "Balla", "🕺", "Ballo"],
+    ["jumping_happy", "Salta felice", "🎉", "Evviva!"],
+    ["walking", "Cammina", "🚶", "Cammina"],
+    ["laptop", "Lavora", "💻", "Al lavoro"],
+    ["sleep", "Dormi", "😴", "Dorme"],
+    ["lurking", "Sbircia", "👀", "Sbircia"],
+    ["face", "Faccia", "🙂", "Faccia"],
+    // the other eleven (every character has all 19)
+    ["crab_walking", "Di lato", "↔️", "Di lato!"],
+    ["jumping", "Salta", "⬆️", "Hop!"],
+    ["pointing", "Indica", "👉", "Ehi!"],
+    ["cloud", "Nuvola", "🌧️", "Piove…"],
+    ["magnifier", "Lente", "🔍", "Indago…"],
+    ["racing_car", "Corsa", "🏎️", "Vroom!"],
+    ["trumpet", "Musica", "🎺", "Tuuu!"],
+    ["basketball", "Basket", "🏀", "Canestro!"],
+    ["skateboard", "Skate", "🛹", "Skate!"],
+    ["soccer", "Calcio", "⚽", "Gol!"],
+    ["sailing", "Barca", "⛵", "Si salpa!"],
+  ];
+  const MAIN_ACTS = 8;
+  let META = {};   // the active mascot's name, captions and button icons (from its sprites.json)
+
+  async function api(path, body) {
+    const r = await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return r.json();
+  }
+  let toastT;
+  function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2400); }
+  function ago(ts) { if (!ts) return ""; const s = Math.round(Date.now() / 1000 - ts); return s < 5 ? "adesso" : s < 60 ? s + " s fa" : s < 3600 ? Math.round(s / 60) + " min fa" : Math.round(s / 3600) + " h fa"; }
+  function left(ts) {
+    if (!ts) return " ";
+    const m = Math.max(0, Math.round((ts - Date.now() / 1000) / 60));
+    if (m < 60) return "riparte tra " + m + " min";
+    if (m < 1440) return "riparte tra " + Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0");
+    return "riparte tra " + Math.floor(m / 1440) + " g " + Math.floor((m % 1440) / 60) + " h";
+  }
+
+  // ---------- usage ----------
+  function paintMeter(id, v) {
+    const b = $("b-" + id);
+    $("p-" + id).textContent = v == null ? "—" : Math.round(v) + "%";
+    b.style.width = Math.min(100, v || 0) + "%";
+    b.className = v >= 85 ? "high" : v >= 60 ? "mid" : "";
+  }
+  function renderUsage() {
+    const u = S.data.usage || {};
+    paintMeter("ses", u.five); paintMeter("week", u.week);
+    $("r-ses").textContent = u.five == null ? " " : left(u.five_reset);
+    $("r-week").textContent = u.week == null ? " " : left(u.week_reset);
+    const has = u.five != null || u.week != null;
+    $("fresh").textContent = has ? "Consumi aggiornati " + ago(u.updated) + "." : "I consumi arrivano appena usi Claude Code.";
+  }
+
+  // ---------- mascot ----------
+  const SP = { manifest: {}, imgs: {}, fallback: "walking", loop: "walking", shot: null, shotUntil: 0, start: performance.now() };
+  const SPCACHE = {};   // one entry per character, so switching between them (random mode) is instant
+  async function loadSprites() {
+    const key = voice();
+    let c = SPCACHE[key];
+    if (!c) {
+      const r = await api("/api/sprites?set=" + key), imgs = {};
+      for (const [k, e] of Object.entries(r.sprites || {})) { const im = new Image(); im.src = e.url + "?t=" + Date.now(); imgs[k] = im; }
+      c = SPCACHE[key] = { manifest: r.sprites || {}, fallback: r.fallback || null, meta: r.meta || {}, imgs };
+    }
+    SP.manifest = c.manifest; SP.fallback = c.fallback; SP.imgs = c.imgs; META = c.meta;
+    drawThumbs(); setTimeout(drawThumbs, 1500); setTimeout(drawThumbs, 5000);   // again later: pictures that were still loading
+    $("title").textContent = META.title || "Desk Buddy";
+  }
+  // the middle frame of each animation, cropped to the character, in its button
+  function drawThumbs() {
+    document.querySelectorAll(".act canvas").forEach(cv => {
+      const name = resolve(cv.dataset.anim), e = SP.manifest[name], im = SP.imgs[name];
+      if (cv.dataset.anim === "face") {                      // the eyes: drawn, like on the screen
+        const f = faceStyle() || { bg: "#8a8f98", eye: "#222" }, x = cv.getContext("2d");
+        x.clearRect(0, 0, cv.width, cv.height); x.fillStyle = f.bg; x.beginPath(); x.roundRect(6, 3, cv.width - 12, cv.height - 6, 6); x.fill();
+        x.fillStyle = f.eye; for (const ex of [cv.width / 2 - 9, cv.width / 2 + 5]) { x.beginPath(); x.roundRect(ex, 12, 5, 13, 2.5); x.fill(); }
+        return;
+      }
+      if (!e || !im) return;
+      const paint = () => {
+        const fw = im.naturalWidth / e.frames, bb = bounds(name, im, e.frames), k = Math.min(cv.width / bb.w, cv.height / bb.h);
+        const x = cv.getContext("2d"); x.imageSmoothingEnabled = false; x.clearRect(0, 0, cv.width, cv.height);
+        const i = cv.dataset.anim === "sleep" ? 0 : cv.dataset.anim === "lurking" ? Math.floor(e.frames / 4) : Math.floor(e.frames / 2);   // (sbircia: quando si vede)
+        x.drawImage(im, i * fw + bb.x, bb.y, bb.w, bb.h, (cv.width - bb.w * k) / 2, (cv.height - bb.h * k) / 2, bb.w * k, bb.h * k);
+      };
+      if (im.complete && im.naturalWidth) paint(); else im.addEventListener("load", paint, { once: true });
+    });
+  }
+  function resolve(anim) {
+    if (SP.manifest[anim]) return anim;
+    return SP.fallback && SP.manifest[SP.fallback] ? SP.fallback : anim;
+  }
+  function voice() { return DeskTheme.current().sprites; }   // "robot" | "cats"
+  function say(anim) {
+    if (anim === "black") return;
+    const a = ACTS.find(x => x[0] === anim), base = (META.say && META.say[anim]) || (a && a[3]) || "Ciao!";
+    const std = (S.data.mode || "auto") === "standard";
+    const lv = S.data.activity && S.data.activity.level_name;
+    const why = SP.why || (std && lv && lv.indexOf("attesa") < 0 ? "Consumi · " + lv.toLowerCase() : "");
+    $("say").textContent = base + (why ? " · " + why : "");     // every animation says what it means (the board shows it too)
+  }
+  function renderWarn() {                                       // Remota: it is being used up fast (only a yellow line over the state)
+    const ac = S.data.activity || {}, r = ac.remote || {};
+    const on = ac.effective === "remote" && !!r.warn && (SP.shot || SP.loop) !== "black";
+    $("warnline").style.display = on ? "block" : "none";
+  }
+  function play(anim, ms, why) {
+    SP.why = why || "";
+    if (ms) { SP.shot = anim; SP.shotUntil = performance.now() + ms; } else { SP.loop = anim; SP.loopWhy = SP.why; }
+    SP.start = performance.now(); say(anim);
+  }
+  // ---------- "face": the whole screen is the character's face, only the little eyes are left ----------
+  const FACE = { cache: {}, gx: 0 };
+  function faceStyle() {
+    if (META.face) return META.face;                                        // built-in characters say their colours
+    const own = SP.manifest.face;
+    if (own && own.source === "set") return null;                           // the user's own "face" picture
+    const key = DeskTheme.current().sprites;
+    if (FACE.cache[key]) return FACE.cache[key];
+    const im = SP.imgs.walking;
+    if (!im || !im.complete || !im.naturalWidth) return { bg: "#8a8f98", eye: "#222222" };
+    const c = document.createElement("canvas"), n = 32; c.width = c.height = n;
+    const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0, im.naturalWidth / (SP.manifest.walking.frames || 1), im.naturalHeight, 0, 0, n, n);
+    const px = x.getImageData(0, 0, n, n).data, count = {};
+    for (let i = 0; i < px.length; i += 4) {                                // the most common colour that is not an outline
+      if (px[i + 3] < 200 || (px[i] * 0.3 + px[i + 1] * 0.59 + px[i + 2] * 0.11) < 60) continue;
+      const k = (px[i] >> 4) + "," + (px[i + 1] >> 4) + "," + (px[i + 2] >> 4); count[k] = (count[k] || 0) + 1;
+    }
+    const top = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+    const rgb = top ? top.split(",").map(v => v * 16 + 8) : [138, 143, 152];
+    const bright = (rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11) > 128;
+    return (FACE.cache[key] = { bg: "rgb(" + rgb.join(",") + ")", eye: bright ? "#2a2230" : "#ffffff" });
+  }
+  // "Faccia": only the eyes, on black (no face-coloured plate). Dark eyes become light, or on black they would vanish.
+  function eyeOnBlack(c) {
+    const m = /rgb\((\d+),\s*(\d+),\s*(\d+)/.exec(c || ""), h = /^#?([0-9a-f]{6})$/i.exec(c || "");
+    const v = m ? [+m[1], +m[2], +m[3]] : h ? [0, 2, 4].map(i => parseInt(h[1].substr(i, 2), 16)) : [34, 34, 34];
+    return (v[0] * .3 + v[1] * .59 + v[2] * .11) < 90 ? "#f4f2ee" : c;
+  }
+  function drawFace(ctx, w, h, now, f) {
+    ctx.fillStyle = f.bg; ctx.fillRect(0, 0, w, h);
+    const lit = false;                                                   // the face again, with the character's own eyes
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, t = (now - SP.start) / 1000;
+    const bp = calm ? 0 : t % 3.4, close = bp > 3.2 ? 1 - Math.abs(2 * ((bp - 3.2) / 0.2) - 1) : 0;     // a blink every ~3.4 s
+    const gp = calm ? 0 : t % 6.5, target = gp > 2.2 && gp < 3.4 ? -1 : gp > 4.6 && gp < 5.8 ? 1 : 0;    // glances left and right
+    FACE.gx += (target - FACE.gx) * 0.12;
+    const u = Math.min(w, h), sq = f.shape === "square", pup = !!f.pupil;
+    const ew = pup ? u * 0.2 : u * 0.15, eh = pup ? u * 0.27 : sq ? u * 0.15 : u * 0.21;
+    const cx = w / 2 + FACE.gx * u * 0.05, cy = h * 0.46, gap = u * 0.46;
+    for (const side of [-1, 1]) {
+      const ex = cx + side * gap / 2, hh = Math.max(u * 0.012, eh * (1 - close * 0.92)), r = sq ? 0 : Math.min(ew, hh) / 2;
+      ctx.fillStyle = f.eye; ctx.beginPath(); ctx.roundRect(ex - ew / 2, cy - hh / 2, ew, hh, r); ctx.fill();
+      if (pup && close < 0.5) { ctx.fillStyle = f.pupil; ctx.beginPath(); ctx.arc(ex + FACE.gx * ew * 0.2, cy, u * 0.06, 0, 7); ctx.fill(); }
+      else if (!pup && !sq && !lit && close < 0.4) { ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(ex - ew * 0.2, cy - hh * 0.22, ew * 0.13, 0, 7); ctx.fill(); }   // a sparkle in the eye
+    }
+  }
+  const BOUNDS = {};   // per animation: the box that holds every frame's opaque pixels (so the picture fills the screen, steadily)
+  function bounds(name, im, frames) {
+    const key = voice() + "/" + name;
+    if (BOUNDS[key]) return BOUNDS[key];
+    const fw = Math.floor(im.naturalWidth / frames), fh = im.naturalHeight;
+    let box = { x: 0, y: 0, w: fw, h: fh };
+    try {
+      const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = fh;
+      const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+      const px = x.getImageData(0, 0, c.width, fh).data;
+      let x0 = fw, y0 = fh, x1 = -1, y1 = -1;
+      for (let y = 0; y < fh; y++) for (let X = 0; X < c.width; X++) {
+        if (px[(y * c.width + X) * 4 + 3] > 40) { const fx = X % fw; if (fx < x0) x0 = fx; if (fx > x1) x1 = fx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 >= 0) box = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+    } catch (e) { /* the picture could not be read: use the whole frame */ }
+    return (BOUNDS[key] = box);
+  }
+  // frame number at a time; "pingpong" animations play to the end and then backwards instead of starting over
+  function frameAt(e, t) {
+    const k = Math.floor(t * e.fps), n = e.frames;
+    if (!e.pingpong || n < 3) return k % n;
+    const p = k % (2 * n - 2);
+    return p < n ? p : 2 * n - 2 - p;
+  }
+  function draw(now) {
+    const cv = $("cv"), w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const ctx = cv.getContext("2d"); ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, w, h);
+    if (SP.shot && now > SP.shotUntil) { SP.shot = null; SP.start = now; SP.why = SP.loopWhy || ""; say(SP.loop); }
+    if ((SP.shot || SP.loop) === "black") {                                  // black: Giro's pause, Compagnia's rest (the board is off too)
+      document.querySelector(".say").style.display = "none"; $("warnline").style.display = "none"; $("stage").classList.add("nocard"); requestAnimationFrame(draw); return;
+    }
+    const face = (SP.shot || SP.loop) === "face" ? faceStyle() : null;
+    $("stage").classList.toggle("nocard", !!face);
+    document.querySelector(".say").style.display = "";                          // the caption stays on the face too: it says why it is there
+    if (face) { drawFace(ctx, w, h, now, face); requestAnimationFrame(draw); return; }
+    const name = resolve(SP.shot || SP.loop), e = SP.manifest[name], im = SP.imgs[name];
+    if (e && im && im.complete && im.naturalWidth) {
+      const fw = im.naturalWidth / e.frames, fh = im.naturalHeight, bb = bounds(name, im, e.frames);
+      const room = PIP ? h : h - 36;                                  // in the little window there is no caption: all the height is the picture's
+      // the whole animation (character and props, all frames) is scaled up as far as it fits, never stretched
+      const fit = Math.min(w / bb.w, room / bb.h) * (PIP ? 0.96 : 0.92);
+      const k = PIP ? Math.max(1, fit) : Math.max(1, Math.floor(fit));
+      const i = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : frameAt(e, (now - SP.start) / 1000);
+      ctx.drawImage(im, i * fw + bb.x, bb.y, bb.w, bb.h, Math.round((w - bb.w * k) / 2), Math.round((room - bb.h * k) / 2) + (PIP ? 0 : 4), Math.round(bb.w * k), Math.round(bb.h * k));
+    }
+    requestAnimationFrame(draw);
+  }
+  function showAlert(text) { const a = $("alert"); a.replaceChildren(); a.append(text, Object.assign(document.createElement("small"), { textContent: "tocca per chiudere" })); a.classList.add("on"); }
+  function hideAlert() { $("alert").classList.remove("on"); }
+  $("alert").addEventListener("click", hideAlert);
+  $("alert").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") hideAlert(); });
+
+  // ---------- picture in picture: a small always-on-top window with just the board's picture ----------
+  const PIP = new URLSearchParams(location.search).has("pip");
+  if (PIP) { document.documentElement.classList.add("pip"); document.title = "Schermino"; document.body.append($("stage")); }
+  $("pip-btn").addEventListener("click", async () => {
+    let r = null;
+    try { r = await api("/api/pip", {}); } catch (e) { /* app closed */ }
+    if (r && r.ok) { $("pip-btn").textContent = r.open ? "Chiudi lo schermo sempre in vista" : "Tieni lo schermo sempre in vista"; return; }
+    window.open("/?pip=1", "deskbuddy-pip", "popup,width=300,height=300");          // no desktop window: a browser popup
+  });
+
+  // ---------- buttons ----------
+  for (const [anim, label] of ACTS) {
+    const b = document.createElement("button");
+    b.className = "act"; b.dataset.anim = anim;
+    const cv = document.createElement("canvas"); cv.width = 56; cv.height = 42; cv.dataset.anim = anim; cv.setAttribute("aria-hidden", "true");
+    b.append(cv, label);
+    b.addEventListener("click", async () => {
+      play(anim, anim === "sleep" || anim === "face" ? 12000 : 6000, "a mano");
+      const r = await api("/api/play", { anim });
+      if (!r.ok) toast("Non riesco: " + (r.error || "errore"));
+    });
+    $("acts").append(b);                                       // all 19 together
+  }
+
+  // ---------- theme (colours, deco and picker live in /theme.js) ----------
+  DeskTheme.mount($("theme-btn"));
+  let lastSet = null;
+  DeskTheme.onChange(t => {
+    S.ready = (async () => { if (lastSet !== t.sprites) { lastSet = t.sprites; await loadSprites(); } say(SP.loop); })();
+    return S.ready;
+  });
+
+  // ---------- modes: standard (consumption, hooks…), random on this character, random on the characters you pick ----------
+  // the four modes (id, name, what it does in a few words) and the older ones, kept
+  const MODES_NEW = [
+    ["auto", "Automatica", "Sceglie da sola: segue Claude quando lavora su questo PC, altrimenti i consumi."],
+    ["pc", "Segue Claude", "Il personaggio fa quello che sta facendo Claude Code su questo PC."],
+    ["remote", "Segue i consumi", "Mostra quanto stai usando Claude, da qualsiasi computer o dal telefono."],
+    ["quiet", "Tranquilla", "Schermo spento. Ogni tanto due occhietti e un promemoria per la pausa."],
+  ];
+  const MODES_OLD = [["giro", "Giro delle animazioni"], ["random", "A caso"], ["random_all", "A caso, tutti i personaggi"], ["standard", "Umore dai consumi"]];
+  const OLD_SUB = {
+    giro: "Tutte le animazioni una dopo l'altra, con un po' di nero in mezzo.",
+    random: "Animazioni a caso di questo personaggio, una ogni pochi secondi.",
+    random_all: "Animazioni a caso, e cambia anche personaggio fra quelli che scegli.",
+    standard: "L'umore del personaggio dipende da quanto hai usato nella sessione.",
+  };
+  const MODE_NAME = Object.fromEntries(MODES_NEW.map(x => [x[0], x[1]]).concat(MODES_OLD));
+  const MODE_HINT = {
+    auto: "Se Claude Code lavora su questo PC, il personaggio fa quello che fa Claude. Se da qui non arriva niente ma i consumi salgono, mostra quanto stai lavorando.",
+    pc: "Ogni animazione è un'azione di Claude: legge il codice, lo scrive, esegue un comando, cerca sul web. Quando non fa niente passeggia, poi si addormenta.",
+    remote: "Non sa cosa fa Claude, solo quanto lavora: calma, poco, tanto, a tutta. Va bene anche se usi Claude da un altro computer o dal telefono.",
+    quiet: "Lo schermo resta spento. Ogni tanto compaiono due occhietti e ogni tanto ti ricorda di alzarti. Tocca la scheda per un minuto di animazioni.",
+    standard: "L'umore del personaggio dipende da quanto hai usato nella sessione: fresco, di buon umore, al lavoro, sotto sforzo, quasi al limite.",
+    random: "Le 19 animazioni di questo personaggio, a caso.",
+    random_all: "Animazioni a caso, cambiando anche personaggio fra quelli che scegli qui sotto.",
+    giro: "Tutte le animazioni una dopo l'altra, con un po' di nero in mezzo.",
+  };
+  const RKEY = "deskbuddy-random-themes";
+  function randomIds() {
+    try { const a = JSON.parse(localStorage.getItem(RKEY) || "null"); if (Array.isArray(a) && a.length) return a; } catch (e) { /* none saved */ }
+    return DeskTheme.list().filter(t => !t.custom).map(t => t.id);
+  }
+  function renderChips() {
+    const ids = randomIds(), box = $("mode-chips"); box.replaceChildren();
+    for (const t of DeskTheme.list()) {
+      const b = document.createElement("button");
+      b.className = "chip"; b.textContent = t.emoji + " " + t.name; b.setAttribute("aria-pressed", String(ids.includes(t.id)));
+      b.addEventListener("click", () => {
+        const cur = randomIds(), next = cur.includes(t.id) ? cur.filter(x => x !== t.id) : cur.concat([t.id]);
+        if (!next.length) { toast("Lascia almeno un personaggio"); return; }
+        try { localStorage.setItem(RKEY, JSON.stringify(next)); } catch (e) { /* private mode */ }
+        renderChips(); api("/api/mode", { chars: charList() });
+      });
+      box.append(b);
+    }
+  }
+  // ---------- the settings of the chosen mode, right under the four choices ----------
+  function row(label, control) {
+    const l = document.createElement("label"); l.textContent = label;
+    const r = document.createElement("div"); r.className = "r"; r.append(l, control); return r;
+  }
+  function pick(opts, value, onchange) {
+    const s = document.createElement("select");
+    for (const [v, t] of opts) { const o = document.createElement("option"); o.value = String(v); o.textContent = t; if (String(v) === String(value)) o.selected = true; s.append(o); }
+    s.addEventListener("change", () => onchange(s.value)); return s;
+  }
+  // the new value goes into the page's state BEFORE the request: the server's answer (an "activity" event) must not
+  // redraw the old value over it
+  async function saveAct(patch) { const { bands, ...rest } = patch; Object.assign(S.data.activity_cfg, rest); const r = await api("/api/activity", patch); toast("Salvato"); return r; }
+  const MINS = n => n < 60 ? n + " minuti" : n === 60 ? "1 ora" : (n / 60) + " ore";
+  function hoursControl() {                                       // "Sempre" or "dalle .. alle .."
+    const ac = S.data.activity_cfg || {}, always = ac.start === ac.end;
+    const box = document.createElement("span"); box.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end";
+    const H = [...Array(24).keys()].map(h => [String(h).padStart(2, "0") + ":00", "dalle " + h]);
+    const from = pick([["always", "Sempre"], ...H], always ? "always" : ac.start, v => {
+      if (v === "always") saveAct({ start: "00:00", end: "00:00" }).then(renderSettings);
+      else saveAct({ start: v, end: ac.start === ac.end || ac.end === v ? (String((+v.slice(0, 2) + 10) % 24).padStart(2, "0") + ":00") : ac.end }).then(renderSettings);
+    });
+    box.append(from);
+    if (!always) box.append(pick([...Array(24).keys()].map(h => [String(h).padStart(2, "0") + ":00", "alle " + h]), ac.end, v => saveAct({ end: v })));
+    return box;
+  }
+  // which tab of the Personalizza window belongs to each mode
+  const CZ_TAB = { auto: "pc", pc: "pc", remote: "remote", quiet: "quiet", giro: "giro", random: "random", random_all: "random", standard: "standard" };
+  function renderSettings() {
+    const m = S.data.mode || "auto", box = $("mode-set"), ac = S.data.activity_cfg || {}, th = S.data.thresholds || {}, look = S.data.look || {};
+    box.replaceChildren();
+    box.hidden = false;
+    const add = (label, ctl) => box.append(row(label, ctl));
+    const SECS = n => n + " secondi";
+    if (m === "auto") add("Passa ai consumi se Claude Code non fa niente da", pick([5, 10, 15, 30, 60].map(n => [n, MINS(n)]), ac.auto_min || 5, v => saveAct({ auto_min: +v })));
+    if (m === "auto" || m === "pc") add("Si addormenta dopo", pick([5, 10, 15, 30, 60].map(n => [n, MINS(n)]), th.idle_min || 10, async v => {
+      th.idle_min = +v; await api("/api/thresholds", { idle_min: +v }); toast("Salvato"); }));
+    if (m === "auto" || m === "remote") add("Ogni scena dura", pick([10, 15, 20, 30, 60].map(n => [n, SECS(n)]), ac.remote_scene_s || 10, v => saveAct({ remote_scene_s: +v })));
+    if (m === "standard") {
+      const bands = ac.bands || [], every = bands.length ? bands[0].every_s : 15;
+      add("Cambia animazione ogni", pick([15, 30, 60, 120, 300].map(n => [n, n < 60 ? SECS(n) : MINS(n / 60)]), every, async v => {
+        const patch = {}; bands.forEach((x, i) => { patch[i] = { every_s: +v }; x.every_s = +v; });
+        await saveAct({ bands: patch }); }));
+    }
+    if (m === "auto" || m === "remote" || m === "standard")
+      add("Controlla i consumi ogni", pick([[0, "mai"], ...[5, 10, 15, 30, 60].map(n => [n, MINS(n)])], ac.refresh_with_claude ? ac.every_min : 0,
+        v => saveAct(+v ? { refresh_with_claude: true, every_min: +v } : { refresh_with_claude: false })));
+    if (m === "quiet") {
+      add("Occhietti", pick([[5, "molto spesso (3–6 min)"], [4, "spesso (4–10 min)"], [3, "normale (6–15 min)"], [2, "di rado (10–20 min)"], [1, "molto di rado (15–25 min)"]],
+        look.liveliness || 5, async v => { look.liveliness = +v; await api("/api/look", { liveliness: +v }); toast("Salvato"); }));
+      add("Promemoria per la pausa", pick([[0, "mai"], ...[30, 45, 50, 60, 90].map(n => [n, "ogni " + MINS(n)])], look.break_reminder === false ? 0 : (ac.break_min || 30), async v => {
+        look.break_reminder = +v > 0; await api("/api/look", { break_reminder: +v > 0 }); if (+v) await saveAct({ break_min: +v }); else toast("Salvato"); }));
+    }
+    if (m === "random" || m === "random_all")
+      add("Occhietti fra due animazioni", pick([[0, "niente"], ...[5, 10, 15, 30].map(n => [n, SECS(n)])], ac.random_face_s == null ? 0 : ac.random_face_s,
+        v => saveAct({ random_face_s: +v })));
+    if (m === "giro") {
+      add("Ogni animazione dura", pick([5, 10, 15, 20, 30, 60].map(n => [n, SECS(n)]), ac.giro_anim_s || 5, v => saveAct({ giro_anim_s: +v })));
+      add("Nero fra due animazioni", pick([[0, "niente"], ...[2, 3, 5, 10].map(n => [n, SECS(n)])], ac.giro_black_s == null ? 2 : ac.giro_black_s, v => saveAct({ giro_black_s: +v })));
+    }
+    if (["auto", "pc", "remote", "quiet", "standard"].includes(m)) add("Orario in cui è acceso", hoursControl());
+    const btns = document.createElement("div"); btns.className = "btns"; box.append(btns);
+    const b = document.createElement("button"); b.className = "btn"; b.textContent = "Scegli le animazioni";
+    b.addEventListener("click", () => DeskCustomize.open({ sprites: voice(), tab: CZ_TAB[m] }));
+    const reset = document.createElement("button"); reset.className = "btn q"; reset.textContent = "Rimetti come all'inizio";
+    reset.addEventListener("click", () => resetMode(m));
+    btns.append(b, reset);
+  }
+  // the settings of a mode back to how they were at the start (the animations have their own button in Personalizza)
+  async function resetMode(m) {
+    if (!(await DeskAsk("Rimettere le impostazioni di questa modalità come erano all'inizio?", "Rimetti"))) return;
+    const ac = {};
+    if (["auto", "pc", "remote", "quiet", "standard"].includes(m)) Object.assign(ac, { start: "00:00", end: "00:00" });
+    if (m === "auto") ac.auto_min = 5;
+    if (m === "auto" || m === "remote") ac.remote_scene_s = 10;
+    if (m === "auto" || m === "remote" || m === "standard") Object.assign(ac, { every_min: 5, refresh_with_claude: true });
+    if (m === "quiet") ac.break_min = 30;
+    if (m === "giro") Object.assign(ac, { giro_anim_s: 5, giro_black_s: 2 });
+    if (m === "standard") { ac.bands = {}; (S.data.activity_cfg.bands || []).forEach((x, i) => { ac.bands[i] = { every_s: 15 }; x.every_s = 15; }); }
+    if (Object.keys(ac).length) { await api("/api/activity", ac); const { bands, ...rest } = ac; Object.assign(S.data.activity_cfg, rest); }
+    if (m === "auto" || m === "pc") { await api("/api/thresholds", { idle_min: 10 }); S.data.thresholds.idle_min = 10; }
+    if (m === "quiet") { await api("/api/look", { liveliness: 5, break_reminder: true }); Object.assign(S.data.look, { liveliness: 5, break_reminder: true }); }
+    if (m === "random" || m === "random_all") { await setMode({ every_s: 5 }); await saveAct({ random_face_s: 0 }); }
+    renderSettings(); toast("Impostazioni predefinite");
+  }
+  function renderModeButtons() {
+    const m = S.data.mode || "auto", cards = $("mode-cards"), old = $("mode-old");
+    if (!cards.childElementCount) {
+      for (const [id, name, sub] of MODES_NEW) {
+        const b = document.createElement("button"); b.className = "mopt"; b.dataset.v = id;
+        b.append(Object.assign(document.createElement("b"), { textContent: name }),
+          Object.assign(document.createElement("small"), { textContent: sub }));
+        b.addEventListener("click", () => setMode({ mode: id })); cards.append(b);
+      }
+      for (const [id, name] of MODES_OLD) {
+        const b = document.createElement("button"); b.className = "mopt"; b.dataset.v = id;
+        b.append(Object.assign(document.createElement("b"), { textContent: name }),
+          Object.assign(document.createElement("small"), { textContent: OLD_SUB[id] }));
+        b.addEventListener("click", () => setMode({ mode: id })); old.append(b);
+      }
+    }
+    document.querySelectorAll("#mode-cards button, #mode-old button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === m)));
+  }
+  function renderNow() {                                       // the "Adesso: ..." line and the yellow warning, nothing else
+    const m = S.data.mode || "auto", demo = (m === "standard" || m === "auto" || m === "pc") && S.data.demo;
+    const ac = S.data.activity || {}, r = ac.remote || {};
+    const why = m === "auto" && !demo && ac.auto_reason ? "Adesso: " + ac.auto_reason : m === "remote" && r.name ? "Adesso: " + r.meaning : "";
+    $("mode-why").hidden = !why; $("mode-why").textContent = why || "";
+    renderWarn();
+  }
+  function renderMode() {
+    const m = S.data.mode || "auto";
+    renderModeButtons(); renderSettings();
+    $("mode-title").textContent = "Impostazioni di «" + (MODE_NAME[m] || m) + "»";
+    const demo = (m === "standard" || m === "auto" || m === "pc") && S.data.demo;
+    $("mode-hint").textContent = demo ? "Claude Code non è ancora collegato: finché non arrivano consumi o hook, Clawd gira a caso ogni " + (S.data.random_every_s || 5) + " secondi." : MODE_HINT[m];
+    const ac = S.data.activity || {}, r = ac.remote || {};
+    const why = m === "auto" && !demo && ac.auto_reason ? "Adesso: " + ac.auto_reason : m === "remote" && r.name ? "Adesso: " + r.meaning : "";
+    $("mode-why").hidden = !why; $("mode-why").textContent = why || "";
+    renderWarn();
+    $("mode-extra").hidden = m !== "random" && m !== "random_all"; $("mode-chars").hidden = m !== "random_all";
+    $("mode-every").value = String(S.data.random_every_s || 5);
+    if (m === "random_all") renderChips();
+  }
+  function charList() {
+    const ids = randomIds();
+    return DeskTheme.list().filter(t => ids.includes(t.id)).map(t => ({ id: t.id, ch: t.sprites, palette: DeskTheme.palette(t.id) }));
+  }
+  async function setMode(patch) {
+    if (!patch.every_s) patch.chars = charList();
+    const r = await api("/api/mode", patch);
+    S.data.mode = r.mode; S.data.random_every_s = r.every_s; renderMode();
+    if (r.mode !== "random_all") DeskTheme.restore();            // back to your own character
+  }
+  $("mode-every").addEventListener("change", e => setMode({ every_s: +e.target.value }));
+
+  // ---------- device + Claude Code ----------
+  function renderDevice() {
+    const d = S.data.device || {};
+    document.querySelectorAll("#dev-mode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === d.mode)));
+    const conn = d.link === "usb" ? "cavo USB" : d.link === "ble" ? "Bluetooth" : null;
+    const b = S.data.battery, bat = conn && b && b.pct >= 0 && Date.now() / 1000 - b.at < 120 ? " · batteria " + b.pct + "%" : "";
+    $("dev-dot").className = "dot " + (conn ? "ok" : d.mode === "off" ? "" : "warn");
+    $("dev-text").textContent = conn ? "Scheda collegata con " + conn + bat : d.mode === "off" ? "Scheda non collegata: il personaggio lo vedi qui sopra" : "Cerco la scheda… (se è spenta, toccala per riaccenderla)";
+    $("off-btn").hidden = !conn; $("reboot-btn").hidden = !conn;
+  }
+  document.querySelectorAll("#dev-mode button").forEach(b => b.addEventListener("click", async () => {
+    const r = await api("/api/device", { mode: b.dataset.v }); S.data.device = r.device; renderDevice();
+  }));
+  function renderClaude() {
+    const c = S.data.claude || {};
+    const full = c.ok && c.hooks.length === c.hooks_total && c.statusline;
+    $("cc-dot").className = "dot " + (!c.ok ? "crit" : full ? "ok" : "warn");
+    $("cc-text").textContent = !c.ok ? "Non riesco a leggere le impostazioni di Claude Code" : full ? "Claude Code collegato" : "Claude Code non è ancora collegato";
+    $("cc-btn").hidden = !!full || !c.ok;
+  }
+  $("rot-btn").addEventListener("click", async () => {
+    const look = S.data.look || (S.data.look = {});
+    const now = typeof look.rotate === "boolean" ? (look.rotate ? 2 : 0) : (look.rotate || 0);
+    look.rotate = (now + 1) % 4;                                         // a quarter turn each time
+    await api("/api/look", { rotate: look.rotate });
+    toast(["Schermo in orizzontale", "Schermo in verticale", "Schermo in orizzontale, capovolto", "Schermo in verticale, capovolto"][look.rotate]);
+  });
+  $("reboot-btn").addEventListener("click", async () => {
+    if (!(await DeskAsk("Riavviare la scheda? Si spegne e si riaccende da sola, in pochi secondi.", "Riavvia"))) return;
+    const r = await api("/api/board/reboot", {});
+    toast(r.ok ? "La scheda si sta riavviando" : "Non riesco a raggiungere la scheda");
+  });
+  $("off-btn").addEventListener("click", async () => {
+    if (!(await DeskAsk("Spegnere la scheda? Consuma pochissimo e si riaccende solo toccando il suo schermo.", "Spegni"))) return;
+    const r = await api("/api/board/off", {});
+    toast(r.ok ? "Scheda spenta: toccala per riaccenderla" : "Non riesco a raggiungere la scheda");
+  });
+  $("cc-btn").addEventListener("click", async () => {
+    const r = await api("/api/claude/install", {});
+    if (!r.ok) { toast("Errore: " + r.error); return; }
+    S.data.claude = r.status; renderClaude(); toast("Collegato. Riapri Claude Code.");
+  });
+
+  // ---------- live ----------
+  function connect() {
+    const es = new EventSource("/api/events");
+    es.onopen = () => { if ($("fresh").dataset.down) { delete $("fresh").dataset.down; renderUsage(); } };
+    es.onmessage = m => {
+      const ev = JSON.parse(m.data);
+      if (ev.kind === "usage") { S.data.usage = ev.data; renderUsage(); }
+      else if (ev.kind === "device") { S.data.device = ev.data; renderDevice(); }
+      else if (ev.kind === "battery") { S.data.battery = ev.data; renderDevice(); }
+      else if (ev.kind === "look" && "rotate" in ev.data) { (S.data.look || (S.data.look = {})).rotate = ev.data.rotate; }
+      else if (ev.kind === "signal") {
+        const e = ev.data, o = e.outcome || {};
+        if (e.signal === "dismiss") hideAlert();
+        if (o.skip || !o.anim) return;
+        if (o.anim === "alert") showAlert((e.payload && e.payload.m) || e.it);
+        else play(o.anim, 6000, o.origin);
+      } else if (ev.kind === "activity") { S.data.activity = ev.data; renderNow();
+      } else if (ev.kind === "playing") {                       // an animation chosen by the app itself (the modes)
+        if (ev.data.shot) return;                                 // short reactions are played from their own event / the button
+        if (SP.shot) { SP.loop = ev.data.anim; SP.loopWhy = ev.data.why || ""; return; }   // after the reaction: what the board went back to
+        if (ev.data.theme && S.data.mode === "random_all" && DeskTheme.current().id !== ev.data.theme) { DeskTheme.show(ev.data.theme); S.ready.then(() => play(ev.data.anim, 0, ev.data.why)); }
+        else play(ev.data.anim, 0, ev.data.why);
+      } else if (ev.kind === "character") {                     // the board was swiped: the app changes character too
+        const t = DeskTheme.list().find(x => x.sprites === ev.data.ch);
+        if (t && DeskTheme.current().id !== t.id) DeskTheme.apply(t.id);
+      } else if (ev.kind === "mode") {
+        S.data.mode = ev.data.mode; S.data.random_every_s = ev.data.every_s; renderMode();
+        if (ev.data.mode !== "random_all") DeskTheme.restore();
+      }
+    };
+    es.onerror = () => { $("fresh").dataset.down = "1"; $("fresh").textContent = "L'app non risponde: è ancora aperta?"; };
+  }
+
+  async function init() {
+    S.data = await api("/api/state");
+    const lp = S.data.loop;
+    if (lp && lp.anim) { SP.loop = lp.anim; SP.why = lp.why || ""; SP.loopWhy = SP.why; }
+    renderUsage(); renderDevice(); renderClaude(); renderMode();
+    requestAnimationFrame(draw);
+    connect();
+    setInterval(renderUsage, 15000);
+    setInterval(async () => { try { { const st = await api("/api/state"); S.data.claude = st.claude; S.data.activity = st.activity; S.data.battery = st.battery; renderClaude(); renderNow(); renderDevice(); } } catch (e) { /* offline */ } }, 15000);
+  }
+  init();
+})();
+</script>
+</body>
+</html>
