@@ -67,9 +67,38 @@ GHOSTSP = dict(kind="ghost", fur=GHOST, fur_d=GHOST_D, body=GHOST, belly=GHOST, 
                tail=None, blush=BLUSH)
 
 
+# Room above the drawing: the chibi heads (Chiaretta's big hair) go over the top of the usual canvases. With PAD_TOP > 0
+# every canvas is that much taller and everything drawn on it moves down by the same amount (draw_on), so no scene
+# has to change.
+PAD_TOP = 0
+_SHIFTED = ("line", "rectangle", "ellipse", "polygon", "point", "arc", "chord", "pieslice", "rounded_rectangle", "text")
+
+
+def _shift(xy, dy):
+    if isinstance(xy, (list, tuple)) and xy and isinstance(xy[0], (list, tuple)):
+        return [(q[0], q[1] + dy) for q in xy]
+    return [v + dy if i % 2 else v for i, v in enumerate(xy)]
+
+
+class _Shifted:
+    def __init__(self, d, dy):
+        self._d, self._dy, self.im = d, dy, d.im
+
+    def __getattr__(self, k):
+        f = getattr(self._d, k)
+        if k not in _SHIFTED:
+            return f
+        return lambda xy, *a, **kw: f(_shift(xy, self._dy), *a, **kw)
+
+
+def draw_on(im):
+    d = ImageDraw.Draw(im)
+    return _Shifted(d, PAD_TOP) if PAD_TOP else d
+
+
 def new(w: int = S, h: int = S):
-    im = Image.new("RGBA", (w, h), T)
-    return im, ImageDraw.Draw(im)
+    im = Image.new("RGBA", (w, h + PAD_TOP), T)
+    return im, draw_on(im)
 
 
 def px(d, x, y, c):
@@ -1052,9 +1081,16 @@ def build(name: str) -> None:
     folder = OUT / name
     folder.mkdir(parents=True, exist_ok=True)
     md = {**md, "face": FACE[name], "say": {**md["say"], **dict(zip(EXTRA_ORDER, EXTRA_SAY[name]))}, "icons": {**md["icons"], **dict(zip(EXTRA_ORDER, EXTRA_ICONS)), **ICON_OVERRIDE.get(name, {})}}
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from deskbuddy.phrases import CHAR_LINES             # what it says: the app's table, in its own voice
+    md = {**md, "say": {**{k: v for k, v in md["say"].items() if k != "face"}, **{a: l[0] for a, l in CHAR_LINES.get(name, {}).items()}}}
     manifest = {"_info": f"Mascotte «{md['name']}» di Desk Buddy: sprite originali, CC0.", "size": S, "fallback": "walking", "meta": md}
     import mascot_scenes                      # loaded here (not at the top) to avoid a circular import
     actions = mascot_scenes.actions(name)
+    global PAD_TOP
+    PAD_TOP = 4 if sp.get("chibi") else 0                   # room for the big chibi hair (it was cut at the top)
+    import make_mascots as _self                            # (run as a script, the scenes see the module under this name)
+    _self.PAD_TOP = PAD_TOP
     for anim, (fn, fps) in ANIMS.items():
         if anim in actions:
             fn, fps = actions[anim]

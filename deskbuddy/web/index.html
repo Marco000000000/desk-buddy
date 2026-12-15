@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Desk Buddy</title>
+<title>Clawdy</title>
 <link rel="stylesheet" href="/app.css">
 <script src="/theme.js"></script>
 <script src="/customize.js"></script>
@@ -34,6 +34,22 @@
 .alert small { display: block; font-size: 13px; font-weight: 400; opacity: .9; margin-top: 6px; }
 .fresh { color: var(--muted); font-size: 13px; margin: 8px 2px 0; }
 
+/* the board's own push buttons, on its yellow circuit board, each with its name printed underneath: personalising the
+   board means touching the board. Always there, never in the way. */
+.pcb { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-top: 12px; }
+.pad { display: grid; justify-items: center; align-content: start; gap: 6px; background: none; border: 0; padding: 4px 2px 2px; cursor: pointer; border-radius: 10px; color: #2b2100; }
+.pad .cap { position: relative; width: 44px; height: 44px; border-radius: 7px; display: grid; place-items: center;
+  background: radial-gradient(circle, #2a2a2a 0 14px, #151515 14.5px 16px, #d6d9de 16.5px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 2px 0 rgba(0,0,0,.18);
+  color: #f4f4f4; font-weight: 700; font-size: 13px; transition: transform .08s; }
+.pad .cap svg { width: 16px; height: 16px; }
+.pad .cap canvas { width: 28px; height: 28px; border-radius: 50%; image-rendering: pixelated; filter: var(--mascot-filter, none); }
+.pad:active .cap { transform: translateY(1px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.pad .silk { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; line-height: 1.15; text-align: center; }
+.pad[aria-pressed] .cap::after { content: ""; position: absolute; top: -4px; right: -4px; width: 8px; height: 8px; border-radius: 50%;
+  background: #5c4c17; box-shadow: 0 0 0 2px #dcae2c; }                  /* the little LED next to the button: on or off */
+.pad[aria-pressed="true"] .cap::after { background: #39d16a; box-shadow: 0 0 0 2px #dcae2c, 0 0 6px #39d16a; }
+.pad:hover .silk { text-decoration: underline; }
+.pad:focus-visible { outline: 3px solid #2b2100; outline-offset: 1px; }
 /* status under the board */
 .status { display: grid; gap: 2px; margin: 10px 0 4px; }
 .status .r { min-height: 38px; border: 0; padding: 2px 0; }
@@ -59,7 +75,30 @@ html.pip #cv { top: 0; height: 100%; }
 .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .now { margin: 10px 0 0; padding: 8px 12px; background: var(--soft); border-radius: 10px; font-size: 14px; }
-.mset { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 14px 8px; }
+.mset { margin-top: 6px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 14px 8px; }
+/* things that open: the mode's settings, the other modes */
+details.more { border-top: 1px solid var(--line); margin-top: 10px; }
+details.more > summary { list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 12px 0 10px; color: var(--ink); font-size: 14.5px; font-weight: 700; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s; margin: 0 4px 0 2px; }
+details.more[open] > summary::before { transform: rotate(45deg); }
+details.more > summary small { font-weight: 400; color: var(--muted); }
+.morebtn { margin-top: 10px; }
+/* turning: only the board turns, the little screen here says so */
+.rotmsg { position: absolute; inset: 0; display: none; place-content: center; justify-items: center; gap: 6px; background: rgba(0,0,0,.82); color: #faf9f5; text-align: center; }
+.rotmsg.on { display: grid; }
+.rotmsg small { color: #b0aea5; font-size: 13px; }
+.rb { width: 54px; height: 40px; border-radius: 6px; background: #dcae2c; display: grid; place-items: center; transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
+.rb i { width: 40px; height: 28px; background: #000; border-radius: 3px; border: 2px solid #333; }
+/* the characters, as pictures */
+.pick { margin: 10px 0 0; padding: 12px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
+.pk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; }
+.pk { display: grid; justify-items: center; gap: 4px; padding: 8px 4px 7px; border-radius: 12px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-size: 13px; color: var(--ink); }
+.pk canvas { width: 56px; height: 56px; image-rendering: pixelated; }
+.pk[aria-pressed="true"] { border: 2px solid var(--accent); padding: 7px 3px 6px; font-weight: 700; }
+.pk:hover { border-color: var(--accent); }
+.pick .linkbtn { margin-top: 8px; }
+.act[hidden] { display: none; }
 .mset[hidden] { display: none; }
 .mset h3 { margin: 10px 0 2px; font-size: 14px; font-weight: 700; color: var(--muted); }
 .mset .hint { margin: 0 0 4px; color: var(--muted); font-size: 13.5px; }
@@ -76,9 +115,8 @@ html.pip #cv { top: 0; height: 100%; }
 <body>
 <div class="wrap">
   <header class="top">
-    <h1 id="title">Desk Buddy</h1>
-    <button class="linkbtn" id="theme-btn">Personaggio e colori</button>
-    <button class="linkbtn" onclick="location.href='/advanced'">Altre impostazioni</button>
+    <h1 id="title">Clawdy</h1>
+    <button class="linkbtn" onclick="location.href='/advanced'">Impostazioni</button>
   </header>
 
   <section class="device" aria-label="La scheda">
@@ -94,29 +132,34 @@ html.pip #cv { top: 0; height: 100%; }
         <div class="warnline" id="warnline"><span>si consuma in fretta</span></div>
         <div class="say"><span id="say"></span></div>
         <div class="alert" id="alert" role="button" tabindex="0"></div>
+        <div class="rotmsg" id="rotmsg" aria-hidden="true"><span class="rb" id="rot-board"><i></i></span><b>Giro la scheda</b><small id="rot-to"></small></div>
+      </div>
+      <div class="pcb" role="group" aria-label="Personalizza la scheda">
+        <button class="pad" id="theme-btn" title="Scegli il personaggio" aria-expanded="false" aria-controls="pick"><span class="cap"><canvas id="me" width="26" height="26" data-anim="walking" aria-hidden="true"></canvas></span><span class="silk">Personaggio</span></button>
+        <button class="pad" id="rot-btn" title="Gira lo schermo della scheda di un quarto di giro"><span class="cap"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7"/><path d="M13 2.5v3h-3"/></svg></span><span class="silk" id="rot-silk">Ruota</span></button>
+        <button class="pad" id="mn-btn" aria-pressed="true" title="La riga che dice cosa sta facendo, sotto il personaggio"><span class="cap">Aa</span><span class="silk">Scritte</span></button>
+        <button class="pad" id="pip-btn" aria-pressed="false" title="Una miniatura dello schermo, sempre sopra le altre finestre"><span class="cap"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="1.5"/><rect x="8" y="8" width="5" height="3.5" rx=".5" fill="currentColor"/></svg></span><span class="silk">Miniatura</span></button>
       </div>
     </div>
     <p class="fresh" id="fresh" role="status"></p>
+    <div class="pick" id="pick" hidden>
+      <div class="pk-grid" id="pk-grid" role="group" aria-label="Personaggi"></div>
+      <button class="linkbtn" id="pk-more">Colori e mascotte tue</button>
+    </div>
   </section>
 
   <div class="status">
-    <div class="r"><span class="dot" id="dev-dot"></span><span class="t" id="dev-text">…</span>
-      <button class="btn q" id="rot-btn" title="Gira lo schermo della scheda di un quarto di giro">Ruota lo schermo</button>
-      <button class="btn q" id="reboot-btn" hidden title="Se qualcosa si è bloccato: la scheda si spegne e si riaccende">Riavvia</button>
-      <button class="btn q" id="off-btn" hidden>Spegni la scheda</button></div>
+    <div class="r"><span class="dot" id="dev-dot"></span><span class="t" id="dev-text">…</span></div>
     <div class="r"><span class="dot" id="cc-dot"></span><span class="t" id="cc-text">…</span><button class="btn" id="cc-btn" hidden>Collega</button></div>
   </div>
-  <div class="btns" style="padding-top:0"><button class="btn q" id="pip-btn">Tieni lo schermo sempre in vista</button></div>
 
   <section class="sec" aria-labelledby="h-mode">
-    <h2 id="h-mode">Cosa mostra lo schermo</h2>
-    <p class="lead">Scegli come si comporta il personaggio. Le impostazioni della scelta sono subito sotto.</p>
+    <h2 id="h-mode">Cosa fa lo schermo</h2>
+    <p class="lead">Scegli come si comporta il personaggio.</p>
     <div id="mode-seg"><div class="modes" role="group" aria-label="Modalità" id="mode-cards"></div></div>
-    <h3 class="subh">Altre modalità</h3>
-    <div class="modes" role="group" aria-label="Altre modalità" id="mode-old"></div>
     <p class="now" id="mode-why" hidden></p>
+    <details class="more" id="mode-d"><summary><span id="mode-title"></span></summary>
     <div class="mset" id="mode-box">
-      <h3 id="mode-title"></h3>
       <p class="hint" id="mode-hint"></p>
       <div id="mode-extra" hidden>
         <div class="r"><label for="mode-every">Cambia animazione ogni</label>
@@ -125,20 +168,16 @@ html.pip #cv { top: 0; height: 100%; }
       </div>
       <div class="rows" id="mode-set" aria-label="Impostazioni della modalità"></div>
     </div>
+    </details>
+    <details class="more" id="old-d"><summary>Altre modalità <small>Giro, A caso, Umore dai consumi</small></summary>
+      <div class="modes" role="group" aria-label="Altre modalità" id="mode-old"></div>
+    </details>
   </section>
 
   <section class="sec" aria-labelledby="h-acts">
     <h2 id="h-acts">Fagli fare qualcosa</h2>
     <p class="lead">Tocca un'animazione: la fa subito, qui e sulla scheda.</p>
     <div class="acts" id="acts"></div>
-  </section>
-
-  <section class="sec" aria-labelledby="h-link">
-    <h2 id="h-link">Collegamento con la scheda</h2>
-    <p class="lead">Di solito va bene «Automatico»: usa il cavo se c'è, altrimenti il Bluetooth.</p>
-    <div class="seg" role="group" aria-label="Collegamento della scheda" id="dev-mode">
-      <button data-v="auto">Automatico</button><button data-v="usb">Cavo USB</button><button data-v="ble">Bluetooth</button><button data-v="off">Non collegare</button>
-    </div>
   </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -219,11 +258,11 @@ html.pip #cv { top: 0; height: 100%; }
     }
     SP.manifest = c.manifest; SP.fallback = c.fallback; SP.imgs = c.imgs; META = c.meta;
     drawThumbs(); setTimeout(drawThumbs, 1500); setTimeout(drawThumbs, 5000);   // again later: pictures that were still loading
-    $("title").textContent = META.title || "Desk Buddy";
+    $("title").textContent = "Clawdy";                          // the app's name (the character is on the Personaggio button)
   }
   // the middle frame of each animation, cropped to the character, in its button
   function drawThumbs() {
-    document.querySelectorAll(".act canvas").forEach(cv => {
+    document.querySelectorAll(".act canvas, #me").forEach(cv => {
       const name = resolve(cv.dataset.anim), e = SP.manifest[name], im = SP.imgs[name];
       if (cv.dataset.anim === "face") {                      // the eyes: drawn, like on the screen
         const f = faceStyle() || { bg: "#8a8f98", eye: "#222" }, x = cv.getContext("2d");
@@ -369,14 +408,14 @@ html.pip #cv { top: 0; height: 100%; }
   $("pip-btn").addEventListener("click", async () => {
     let r = null;
     try { r = await api("/api/pip", {}); } catch (e) { /* app closed */ }
-    if (r && r.ok) { $("pip-btn").textContent = r.open ? "Chiudi lo schermo sempre in vista" : "Tieni lo schermo sempre in vista"; return; }
+    if (r && r.ok) { $("pip-btn").setAttribute("aria-pressed", String(!!r.open)); toast(r.open ? "Schermo sempre in vista" : "Riquadro chiuso"); return; }
     window.open("/?pip=1", "deskbuddy-pip", "popup,width=300,height=300");          // no desktop window: a browser popup
   });
 
   // ---------- buttons ----------
-  for (const [anim, label] of ACTS) {
+  ACTS.forEach(([anim, label], n) => {
     const b = document.createElement("button");
-    b.className = "act"; b.dataset.anim = anim;
+    b.className = "act"; b.dataset.anim = anim; void n;
     const cv = document.createElement("canvas"); cv.width = 56; cv.height = 42; cv.dataset.anim = anim; cv.setAttribute("aria-hidden", "true");
     b.append(cv, label);
     b.addEventListener("click", async () => {
@@ -384,11 +423,40 @@ html.pip #cv { top: 0; height: 100%; }
       const r = await api("/api/play", { anim });
       if (!r.ok) toast("Non riesco: " + (r.error || "errore"));
     });
-    $("acts").append(b);                                       // all 19 together
-  }
+    $("acts").append(b);                                       // all 19
+  });
+
 
   // ---------- theme (colours, deco and picker live in /theme.js) ----------
-  DeskTheme.mount($("theme-btn"));
+  DeskTheme.mount($("pk-more"));
+  const PK = { done: false };
+  async function renderPicker() {
+    const box = $("pk-grid"), cur = DeskTheme.current().id;
+    if (!PK.done) {
+      PK.done = true;
+      for (const t of DeskTheme.list()) {
+        const b = document.createElement("button"); b.className = "pk"; b.dataset.id = t.id;
+        const cv = document.createElement("canvas"); cv.width = 56; cv.height = 56; cv.setAttribute("aria-hidden", "true");
+        b.append(cv, t.name);
+        b.addEventListener("click", () => { DeskTheme.apply(t.id); renderPicker(); toast(t.name); });
+        box.append(b);
+        api("/api/sprites?set=" + encodeURIComponent(t.sprites)).then(r => {        // the character, walking
+          const e = (r.sprites || {}).walking; if (!e) return;
+          const im = new Image(); im.onload = () => {
+            const n = e.frames || 1, fw = im.naturalWidth / n, x = cv.getContext("2d"); x.imageSmoothingEnabled = false;
+            const k = Math.min(56 / fw, 56 / im.naturalHeight);
+            x.drawImage(im, Math.floor(n / 2) * fw, 0, fw, im.naturalHeight, (56 - fw * k) / 2, (56 - im.naturalHeight * k) / 2, fw * k, im.naturalHeight * k);
+          }; im.src = e.url;
+        }).catch(() => {});
+      }
+    }
+    box.querySelectorAll(".pk").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === cur)));
+  }
+  $("theme-btn").addEventListener("click", () => {
+    const open = $("pick").hidden;
+    $("pick").hidden = !open; $("theme-btn").setAttribute("aria-expanded", String(open));
+    if (open) renderPicker();
+  });
   let lastSet = null;
   DeskTheme.onChange(t => {
     S.ready = (async () => { if (lastSet !== t.sprites) { lastSet = t.sprites; await loadSprites(); } say(SP.loop); })();
@@ -554,6 +622,7 @@ html.pip #cv { top: 0; height: 100%; }
     const m = S.data.mode || "auto";
     renderModeButtons(); renderSettings();
     $("mode-title").textContent = "Impostazioni di «" + (MODE_NAME[m] || m) + "»";
+    if (MODES_OLD.some(x => x[0] === m)) $("old-d").open = true;      // the chosen one is never hidden
     const demo = (m === "standard" || m === "auto" || m === "pc") && S.data.demo;
     $("mode-hint").textContent = demo ? "Claude Code non è ancora collegato: finché non arrivano consumi o hook, Clawd gira a caso ogni " + (S.data.random_every_s || 5) + " secondi." : MODE_HINT[m];
     const ac = S.data.activity || {}, r = ac.remote || {};
@@ -584,11 +653,7 @@ html.pip #cv { top: 0; height: 100%; }
     const b = S.data.battery, bat = conn && b && b.pct >= 0 && Date.now() / 1000 - b.at < 120 ? " · batteria " + b.pct + "%" : "";
     $("dev-dot").className = "dot " + (conn ? "ok" : d.mode === "off" ? "" : "warn");
     $("dev-text").textContent = conn ? "Scheda collegata con " + conn + bat : d.mode === "off" ? "Scheda non collegata: il personaggio lo vedi qui sopra" : "Cerco la scheda… (se è spenta, toccala per riaccenderla)";
-    $("off-btn").hidden = !conn; $("reboot-btn").hidden = !conn;
   }
-  document.querySelectorAll("#dev-mode button").forEach(b => b.addEventListener("click", async () => {
-    const r = await api("/api/device", { mode: b.dataset.v }); S.data.device = r.device; renderDevice();
-  }));
   function renderClaude() {
     const c = S.data.claude || {};
     const full = c.ok && c.hooks.length === c.hooks_total && c.statusline;
@@ -596,22 +661,32 @@ html.pip #cv { top: 0; height: 100%; }
     $("cc-text").textContent = !c.ok ? "Non riesco a leggere le impostazioni di Claude Code" : full ? "Claude Code collegato" : "Claude Code non è ancora collegato";
     $("cc-btn").hidden = !!full || !c.ok;
   }
+  const ROT = ["Orizzontale", "Verticale", "Capovolto", "Verticale ↺"];
+  let rotT;
+  function showRotation(r) {                                            // only the board turns: the little screen says so
+    $("rot-to").textContent = ["Ora in orizzontale", "Ora in verticale", "Ora capovolta", "Ora in verticale, dall'altra parte"][r];
+    $("rotmsg").classList.add("on");
+    $("rot-board").style.transform = "rotate(" + (r * 90) + "deg)";
+    clearTimeout(rotT); rotT = setTimeout(() => $("rotmsg").classList.remove("on"), 2200);
+  }
+  function rotNow() { const r = (S.data.look || {}).rotate; return typeof r === "boolean" ? (r ? 2 : 0) : (r || 0); }
+  function renderPads() {
+    $("rot-silk").textContent = ROT[rotNow() % 4];
+    $("mn-btn").setAttribute("aria-pressed", String((S.data.look || {}).show_mn !== false));
+  }
   $("rot-btn").addEventListener("click", async () => {
     const look = S.data.look || (S.data.look = {});
-    const now = typeof look.rotate === "boolean" ? (look.rotate ? 2 : 0) : (look.rotate || 0);
-    look.rotate = (now + 1) % 4;                                         // a quarter turn each time
+    look.rotate = (rotNow() + 1) % 4;                                    // a quarter turn each time
+    renderPads();
+    showRotation(look.rotate);
     await api("/api/look", { rotate: look.rotate });
-    toast(["Schermo in orizzontale", "Schermo in verticale", "Schermo in orizzontale, capovolto", "Schermo in verticale, capovolto"][look.rotate]);
   });
-  $("reboot-btn").addEventListener("click", async () => {
-    if (!(await DeskAsk("Riavviare la scheda? Si spegne e si riaccende da sola, in pochi secondi.", "Riavvia"))) return;
-    const r = await api("/api/board/reboot", {});
-    toast(r.ok ? "La scheda si sta riavviando" : "Non riesco a raggiungere la scheda");
-  });
-  $("off-btn").addEventListener("click", async () => {
-    if (!(await DeskAsk("Spegnere la scheda? Consuma pochissimo e si riaccende solo toccando il suo schermo.", "Spegni"))) return;
-    const r = await api("/api/board/off", {});
-    toast(r.ok ? "Scheda spenta: toccala per riaccenderla" : "Non riesco a raggiungere la scheda");
+  $("mn-btn").addEventListener("click", async () => {
+    const look = S.data.look || (S.data.look = {});
+    look.show_mn = look.show_mn === false;
+    renderPads();
+    await api("/api/look", { show_mn: look.show_mn });
+    toast(look.show_mn ? "Scritte accese" : "Scritte spente");
   });
   $("cc-btn").addEventListener("click", async () => {
     const r = await api("/api/claude/install", {});
@@ -628,7 +703,7 @@ html.pip #cv { top: 0; height: 100%; }
       if (ev.kind === "usage") { S.data.usage = ev.data; renderUsage(); }
       else if (ev.kind === "device") { S.data.device = ev.data; renderDevice(); }
       else if (ev.kind === "battery") { S.data.battery = ev.data; renderDevice(); }
-      else if (ev.kind === "look" && "rotate" in ev.data) { (S.data.look || (S.data.look = {})).rotate = ev.data.rotate; }
+      else if (ev.kind === "look") { Object.assign(S.data.look || (S.data.look = {}), ev.data); renderPads(); }
       else if (ev.kind === "signal") {
         const e = ev.data, o = e.outcome || {};
         if (e.signal === "dismiss") hideAlert();
@@ -637,10 +712,11 @@ html.pip #cv { top: 0; height: 100%; }
         else play(o.anim, 6000, o.origin);
       } else if (ev.kind === "activity") { S.data.activity = ev.data; renderNow();
       } else if (ev.kind === "playing") {                       // an animation chosen by the app itself (the modes)
-        if (ev.data.shot) return;                                 // short reactions are played from their own event / the button
+        if (ev.data.shot) { if (ev.data.mn) $("say").textContent = ev.data.mn; return; }   // a button: its line, as on the board
         if (SP.shot) { SP.loop = ev.data.anim; SP.loopWhy = ev.data.why || ""; return; }   // after the reaction: what the board went back to
         if (ev.data.theme && S.data.mode === "random_all" && DeskTheme.current().id !== ev.data.theme) { DeskTheme.show(ev.data.theme); S.ready.then(() => play(ev.data.anim, 0, ev.data.why)); }
         else play(ev.data.anim, 0, ev.data.why);
+        if (ev.data.mn && !SP.shot) $("say").textContent = ev.data.mn;       // the same words as on the board
       } else if (ev.kind === "character") {                     // the board was swiped: the app changes character too
         const t = DeskTheme.list().find(x => x.sprites === ev.data.ch);
         if (t && DeskTheme.current().id !== t.id) DeskTheme.apply(t.id);
@@ -656,7 +732,7 @@ html.pip #cv { top: 0; height: 100%; }
     S.data = await api("/api/state");
     const lp = S.data.loop;
     if (lp && lp.anim) { SP.loop = lp.anim; SP.why = lp.why || ""; SP.loopWhy = SP.why; }
-    renderUsage(); renderDevice(); renderClaude(); renderMode();
+    renderUsage(); renderDevice(); renderClaude(); renderMode(); renderPads();
     requestAnimationFrame(draw);
     connect();
     setInterval(renderUsage, 15000);

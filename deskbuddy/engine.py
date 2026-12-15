@@ -79,7 +79,7 @@ SIGNALS = {
     "session": {"src": "hook", "it": "Sessione avviata", "tech": "SessionStart",
                 "how": "Aprendo Claude Code in un progetto parte l'hook SessionStart."},
     "usage_high": {"src": "usage", "it": "Sessione oltre la soglia", "tech": "rate_limits.five_hour",
-                   "how": "Claude Code passa i limiti di utilizzo alla sua status line; Desk Buddy li riceve da lì. Scatta quando la finestra di 5 ore supera la soglia."},
+                   "how": "Claude Code passa i limiti di utilizzo alla sua status line; Clawdy li riceve da lì. Scatta quando la finestra di 5 ore supera la soglia."},
     "reset": {"src": "usage", "it": "Finestra di 5 ore azzerata", "tech": "rate_limits.five_hour",
               "how": "Confrontando due letture della status line, la finestra di 5 ore è ripartita da capo."},
     "heavy": {"src": "usage", "it": "Uso intenso", "tech": "rate_limits.five_hour (velocità)",
@@ -89,7 +89,7 @@ SIGNALS = {
     "schedule": {"src": "timer", "it": "Appuntamento settimanale", "tech": "orario",
                  "how": "Un giorno e un'ora fissi della settimana, impostabili in Regole."},
     "usage_read": {"src": "usage", "it": "Lettura dei consumi", "tech": "claude -p \"/usage\" → ~/.claude.json",
-                   "how": "Ogni tot minuti, nella fascia oraria, Desk Buddy chiede a Claude Code di aggiornare i consumi dell'account e li legge da ~/.claude.json (chiave cachedUsageUtilization). Comprende anche le sessioni su altri computer.", "norule": True},
+                   "how": "Ogni tot minuti, nella fascia oraria, Clawdy chiede a Claude Code di aggiornare i consumi dell'account e li legge da ~/.claude.json (chiave cachedUsageUtilization). Comprende anche le sessioni su altri computer.", "norule": True},
     "level": {"src": "usage", "it": "Cambio di fascia di consumo", "tech": "percentuale della sessione (5 ore)",
               "how": "Senza hook, la mascotte scorre un gruppo di animazioni scelto in base a quanto hai consumato. Ogni fascia (Fresco, Di buon umore, Al lavoro, Sotto sforzo, Quasi al limite) ha il suo gruppo, impostabile in «Attività».", "norule": True},
     "dismiss": {"src": "device", "it": "Avviso chiuso sulla scheda", "tech": "{\"dismiss\":true}",
@@ -348,6 +348,82 @@ class Engine:
         fam = max(w["counts"], key=w["counts"].get)
         self.signal(fam, {"strumenti_in_20_s": dict(w["counts"])})
 
+    def char_lines(self, ch: str | None = None) -> dict:
+        """Per scene, the lines this character can say (built-in, then yours on top)."""
+        from .phrases import CHAR_LINES, DEFAULT_SAY, MAX_LINE
+        ch = ch or self.cfg["character"]
+        out: dict = {a: [v] for a, v in DEFAULT_SAY.items()}
+        try:
+            from .server import _meta, set_folder
+            folder = set_folder(ch)
+            for a, v in ((_meta(folder) if folder else {}).get("say") or {}).items():
+                out[a] = [v]
+        except Exception:                                     # no pictures for it: built-in lines only
+            pass
+        for a, lst in CHAR_LINES.get(ch, {}).items():
+            out[a] = list(lst)
+        out.pop("face", None)                                 # the eyes say nothing (unless you give them lines)
+        for a, lst in ((self.cfg.get("phrases") or {}).get(ch) or {}).items():
+            lst = [str(x).strip()[:MAX_LINE] for x in lst if str(x).strip()]
+            if lst:
+                out[a] = lst
+        return out
+
+    def set_lines(self, ch: str, anim: str, lines: list | None) -> dict:
+        """Your own lines for one scene of one character; an empty list (or None) goes back to the built-in ones."""
+        from .phrases import MAX_LINE
+        if not re.fullmatch(r"[a-z0-9_-]{1,32}", ch or "") or anim not in ANIM_IDS:
+            raise ValueError("personaggio o scena sconosciuti")
+        if not isinstance(self.cfg.get("phrases"), dict):
+            self.cfg["phrases"] = {}
+        mine = self.cfg["phrases"].setdefault(ch, {})
+        lst = [str(x).strip()[:MAX_LINE] for x in (lines or []) if str(x).strip()][:12]
+        if lst:
+            mine[anim] = lst
+        else:
+            mine.pop(anim, None)
+        self.cfg.save()
+        return self.char_lines(ch)
+
+    def line_for(self, anim: str) -> str | None:
+        lst = self.char_lines().get(anim)
+        if not lst:
+            return None
+        last = getattr(self, "_last_line", {})
+        pick = random.choice([x for x in lst if x != last.get(anim)] or lst)
+        last[anim] = pick
+        self._last_line = last
+        return pick
+
+    def work_scene(self) -> str:
+        """What Claude is doing in this turn, as a scene: the family of the tools used so far (reading, writing,
+        commands...), or the laptop before the first tool."""
+        w = self.tool_win
+        if w and w["counts"]:
+            fam = max(w["counts"], key=w["counts"].get)
+            r = self.cfg["rules"].get(fam) or {}
+            lst = [a for a in (r.get("anims") or [r.get("anim")]) if a and a not in ("none", "alert")]
+            if r.get("on", True) and lst:
+                return random.choice(lst)
+        return "laptop"
+
+    def _after_shot(self, now: float) -> dict:
+        """After a short reaction, in Segue Claude: while Claude's turn is going the screen shows it working (never a
+        walk that looks like waiting); once the turn is over, no more "working" scene."""
+        lp = self.loop
+        mode = self.act.effective_mode() if getattr(self, "act", None) else ""
+        if mode != "pc":
+            return lp
+        if self.turn_active and self.last_hook_at and now - self.last_hook_at < 300:
+            if not lp.get("working"):
+                from .phrases import vary
+                self.loop = lp = {"anim": self.work_scene(), "at": now, "why": "sta lavorando", "mn": vary("sta lavorando"),
+                                  "working": True}
+        elif lp.get("working"):
+            from .phrases import vary
+            self.loop = lp = {"anim": "walking", "at": now, "why": "in attesa del prossimo messaggio", "mn": vary("in attesa")}
+        return lp
+
     def tick(self) -> None:
         """Called every few seconds: timers, heartbeat, alert expiry, activity."""
         now = time.time()
@@ -355,11 +431,11 @@ class Engine:
         s = self.shot
         if s and not s.get("done") and now >= s["at"] + s.get("shot_s", 0):
             s["done"] = True                         # a short reaction is over: the board goes back to what the page shows
-            lp = self.loop
+            lp = self._after_shot(now)
             back = self.base_payload(replay=True)
             back["play"] = lp.get("anim") or "walking"
             if lp.get("mn"):
-                back["mn"] = str(lp["mn"])[:32]
+                back["mn"] = str(lp["mn"])[:39]
             if back["play"] == "sleep":
                 back["rs"] = 1
             if not self.alert:
@@ -429,7 +505,7 @@ class Engine:
             mean = vary(mean)                                          # different words every time for the same moment
             outcome = {"anim": anim, "origin": (emo + " " + mean).strip(), "mn": mean}
             payload = self.base_payload()
-            payload["mn"] = mean[:32]
+            payload["mn"] = mean[:39]
             if anim == "alert":
                 payload["m"] = ALERT_TEXT.get(sig_id, meta["it"])[:40]
                 self.alert = {"at": now, "m": payload["m"]}
@@ -466,11 +542,13 @@ class Engine:
         if source == "user":
             self.last_user_at = time.time()      # a button in the app
         from .phrases import vary
+        if mn is None and anim != "black":
+            mn = self.line_for(anim)                                   # a scene with no meaning of its own: what the character says
         mn = vary(mn)                                                  # different words every time for the same moment
         payload = self.base_payload(replay=True)
         payload["play"] = anim
         if mn:
-            payload["mn"] = mn[:32]
+            payload["mn"] = mn[:39]
         if rest:
             payload["rs"] = 1
         if source == "random" and why is None:

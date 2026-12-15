@@ -421,8 +421,9 @@ class Activity:
         pick = self.pc_bag.pick(pc_filler(e.cfg))
         # between two hooks: if Claude's turn is still going it is working (not "waiting": that would contradict the scene)
         working = getattr(e, "turn_active", False) and e.last_hook_at and now - e.last_hook_at < 300
-        if working:
-            e.play(pick, why="sta lavorando (fra un'azione e l'altra)", mn="sta lavorando")
+        if working:                                                    # working: what it is doing, not a random walk
+            e.play(e.work_scene(), why="sta lavorando (fra un'azione e l'altra)", mn="sta lavorando")
+            e.loop["working"] = True
         else:
             e.play(pick, why="in attesa del prossimo messaggio", mn="in attesa")
 

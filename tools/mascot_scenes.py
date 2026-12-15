@@ -74,9 +74,10 @@ def R(d, x0, y0, x1, y1, fill=None, outline=None):
 
 
 def fit_stage(im):
-    """Crop a scene to the board's stage (55 x 37 cells): the extra rows at the top and the last columns are empty."""
+    """Crop a scene to the board's stage (55 x 37 cells, + the room above a chibi head): the extra rows at the top and
+    the last columns are empty."""
     w, h = im.size
-    return im.crop((0, max(0, h - 37), min(w, 55), h))
+    return im.crop((0, max(0, h - 37 - M.PAD_TOP), min(w, 55), h))
 
 
 def note(d, x, y, c):
@@ -327,7 +328,7 @@ def racing_car(sp, v):
             d.line((x0, 14 + k * 6, x0 + 7, 14 + k * 6), fill=(214, 222, 238, 255))
         if car == "hatch":                                                         # drawn apart, seen through the window
             layer = Image.new("RGBA", im.size, (0, 0, 0, 0))
-            head(ImageDraw.Draw(layer), hx, yh, sp, "open" if i % 2 else "happy", "w", 0)
+            head(M.draw_on(layer), hx, yh, sp, "open" if i % 2 else "happy", "w", 0)
         else:
             head(d, hx + (1 if i % 2 else 0), yh, sp, "open" if i % 2 else "happy", "o", 1)
         _gear(d, hx + (1 if i % 2 else 0), yh, sp, v)
@@ -353,7 +354,7 @@ def racing_car(sp, v):
             d.line((21, 6 + y, 21, 16 + y), fill=BLACK)                                 # pillar behind her
             d.line((36, 5 + y, 43, 15 + y), fill=BLACK)                                 # windscreen pillar
             mask = Image.new("L", im.size, 0)
-            ImageDraw.Draw(mask).polygon(window, fill=255)
+            M.draw_on(mask).polygon(window, fill=255)
             im.paste(layer, (0, 0), Image.composite(layer, Image.new("RGBA", im.size, (0, 0, 0, 0)), mask).getchannel("A"))
             d.line((31, 16 + y, 31, 26 + y), fill=cd)                                   # the door
             R(d, 34, 18 + y, 37, 18 + y, cd)                                            # handle

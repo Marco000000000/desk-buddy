@@ -10,21 +10,21 @@
       "waving": "Ciao!",
       "dancing": "Balliamo!",
       "jumping_happy": "Evviva!",
-      "walking": "Passeggiata",
+      "walking": "Due passi",
       "laptop": "Al lavoro!",
-      "sleep": "Zzz…",
+      "sleep": "Zzz...",
       "lurking": "Cucù!",
-      "face": "Mh?",
       "crab_walking": "Passetti di lato",
       "pointing": "Ehi, guarda!",
-      "cloud": "Su una nuvola lilla",
-      "magnifier": "Chiaretta detective",
+      "cloud": "Testa tra le nuvole",
+      "magnifier": "Qui c'è qualcosa...",
       "racing_car": "In macchina!",
-      "trumpet": "Canta!",
-      "basketball": "Calcio balilla!",
+      "trumpet": "La la la!",
+      "basketball": "Avanti!",
       "skateboard": "Skate!",
       "soccer": "Gol!",
-      "sailing": "Capitana Chiaretta"
+      "sailing": "Quando la volpe non arriva all'uva...",
+      "jumping": "Hop!"
     },
     "icons": {
       "waving": "👋",
@@ -56,7 +56,7 @@
     "frames": 8,
     "fps": 7.41,
     "w": 32,
-    "h": 32,
+    "h": 36,
     "pingpong": true
   },
   "waving": {
@@ -64,7 +64,7 @@
     "frames": 6,
     "fps": 8.43,
     "w": 32,
-    "h": 32,
+    "h": 36,
     "pingpong": true
   },
   "jumping": {
@@ -72,7 +72,7 @@
     "frames": 10,
     "fps": 5.68,
     "w": 32,
-    "h": 32,
+    "h": 36,
     "pingpong": true
   },
   "jumping_happy": {
@@ -80,7 +80,7 @@
     "frames": 8,
     "fps": 4.54,
     "w": 32,
-    "h": 32,
+    "h": 36,
     "pingpong": true
   },
   "dancing": {
@@ -88,7 +88,7 @@
     "frames": 8,
     "fps": 4.0,
     "w": 32,
-    "h": 32,
+    "h": 36,
     "pingpong": true
   },
   "laptop": {
@@ -96,7 +96,7 @@
     "frames": 10,
     "fps": 4.02,
     "w": 40,
-    "h": 37,
+    "h": 41,
     "pingpong": true
   },
   "sleep": {
@@ -104,14 +104,14 @@
     "frames": 8,
     "fps": 3,
     "w": 40,
-    "h": 37
+    "h": 41
   },
   "lurking": {
     "file": "lurking.png",
     "frames": 24,
     "fps": 5.54,
     "w": 32,
-    "h": 32,
+    "h": 36,
     "pingpong": true
   },
   "face": {
@@ -119,14 +119,14 @@
     "frames": 10,
     "fps": 4,
     "w": 32,
-    "h": 32
+    "h": 36
   },
   "crab_walking": {
     "file": "crab_walking.png",
     "frames": 8,
     "fps": 4.95,
     "w": 40,
-    "h": 32,
+    "h": 36,
     "pingpong": true
   },
   "pointing": {
@@ -134,7 +134,7 @@
     "frames": 8,
     "fps": 4.0,
     "w": 44,
-    "h": 32,
+    "h": 36,
     "pingpong": true
   },
   "cloud": {
@@ -142,7 +142,7 @@
     "frames": 8,
     "fps": 4.0,
     "w": 44,
-    "h": 36,
+    "h": 40,
     "pingpong": true
   },
   "magnifier": {
@@ -150,7 +150,7 @@
     "frames": 8,
     "fps": 4.0,
     "w": 40,
-    "h": 34,
+    "h": 38,
     "pingpong": true
   },
   "racing_car": {
@@ -158,7 +158,7 @@
     "frames": 6,
     "fps": 4.0,
     "w": 55,
-    "h": 36,
+    "h": 40,
     "pingpong": true
   },
   "trumpet": {
@@ -166,7 +166,7 @@
     "frames": 8,
     "fps": 4.0,
     "w": 44,
-    "h": 32,
+    "h": 36,
     "pingpong": true
   },
   "basketball": {
@@ -174,7 +174,7 @@
     "frames": 10,
     "fps": 4.0,
     "w": 52,
-    "h": 37,
+    "h": 41,
     "pingpong": true
   },
   "skateboard": {
@@ -182,7 +182,7 @@
     "frames": 10,
     "fps": 4.0,
     "w": 40,
-    "h": 37,
+    "h": 41,
     "pingpong": true
   },
   "soccer": {
@@ -190,7 +190,7 @@
     "frames": 10,
     "fps": 4.0,
     "w": 48,
-    "h": 32,
+    "h": 36,
     "pingpong": true
   },
   "sailing": {
@@ -198,7 +198,7 @@
     "frames": 8,
     "fps": 4.0,
     "w": 55,
-    "h": 37,
+    "h": 41,
     "pingpong": true
   }
 }

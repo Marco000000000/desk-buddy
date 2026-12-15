@@ -84,7 +84,8 @@ DEFAULTS = {
         "schedule_time": "18:00",
     },
     "buttons": {"k1": 1, "k2": 2, "k3": 6},
-    "device": {"mode": "off", "port": "", "ble_address": ""},  # off until a board is plugged in
+    "device": {"mode": "off", "port": "", "ble_address": ""},
+    "phrases": {},                       # your own lines: {character: {scene: [line, ...]}}  # off until a board is plugged in
     "mode": "auto",               # auto | pc | remote | quiet; old ones: standard | random | random_all | giro
     "character": "clawd",         # the character the board shows (its animation pack: clawd, cats, … or a mascot id)
     "random_chars": [],           # random_all: [{"id": theme, "ch": character, "palette": {...}}]

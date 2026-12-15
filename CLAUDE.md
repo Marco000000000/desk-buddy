@@ -71,4 +71,4 @@ Risposte della scheda (USB e Bluetooth): `{"ack":true|false}`, `{"dismiss":true}
 - Status line: `rate_limits=null` prima del primo messaggio, poi i valori giusti.
 - `claude -p "/usage"` (~3,5 s) aggiorna `cachedUsageUtilization.fetchedAtMs`; percentuali uguali prima e dopo
   → non sembra consumare limite (da confermare con più letture).
-- Log: `%APPDATA%\DeskBuddy\deskbuddy.log`; diagnosi: pagina avanzata → «Controlla», oppure `python deskbuddy_cli.py diag`.
+- Log: `%APPDATA%\DeskBuddy\deskbuddy.log`; diagnosi: `python deskbuddy_cli.py diag` (la sezione «Se qualcosa non va» è stata tolta dalle Impostazioni il 15/12).

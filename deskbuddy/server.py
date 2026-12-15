@@ -535,6 +535,11 @@ def make_handler(app: App):
                 q = self.path.partition("?")[2]
                 which = q.split("set=", 1)[1].split("&")[0] if "set=" in q else "robot"
                 self._json(sprite_manifest(which))
+            elif path == "/api/phrases":                       # the lines of one character, per scene
+                q = self.path.partition("?")[2]
+                ch = q.split("ch=", 1)[1].split("&")[0] if "ch=" in q else app.cfg["character"]
+                mine = (app.cfg.get("phrases") or {}).get(ch) or {}
+                self._json({"ch": ch, "lines": app.engine.char_lines(ch), "mine": sorted(mine)})
             elif path == "/api/mascots":
                 self._json({"mascots": list_mascots(), "user_dir": str(MASCOTS_USER)})
             elif path.startswith("/sprites/"):
@@ -698,6 +703,12 @@ def make_handler(app: App):
             if path == "/api/mode":
                 e.set_mode(body)
                 return self._json({"ok": True, "mode": app.cfg["mode"], "every_s": app.cfg["random_every_s"]})
+            if path == "/api/phrases":                          # your own lines for one scene of one character
+                try:
+                    lines = e.set_lines(str(body.get("ch") or ""), str(body.get("anim") or ""), body.get("lines"))
+                except ValueError as err:
+                    return self._json({"ok": False, "error": str(err)}, 400)
+                return self._json({"ok": True, "lines": lines})
             if path == "/api/play":
                 from .engine import ANIM_IDS
                 anim = str(body.get("anim") or "")

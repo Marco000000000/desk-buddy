@@ -90,6 +90,21 @@ def check(name, ok, info=""):
         FAILS.append(name)
 
 
+# ---------------------------------------------------------------- Da PC: mentre lavora non "aspetta"
+def test_pc_working():
+    print("Da PC: mentre Claude lavora")
+    e = new_engine("pc")
+    b = e.device
+    hook(e, "prompt")
+    run(e, 30)                                     # the reaction to the prompt, then Claude works (no tool yet)
+    walks = [p for p in b.sent[1:] if p.get("play") in ("walking", "crab_walking")]
+    check("dopo il messaggio: niente camminata «in attesa»", not walks, [(p.get("play"), p.get("mn")) for p in walks])
+    check("si vede al lavoro", e.loop.get("anim") == "laptop" and e.loop.get("working"), e.loop)
+    hook(e, "stop")
+    run(e, 20)
+    check("finito: non è più «al lavoro»", not e.loop.get("working"), e.loop)
+
+
 # ---------------------------------------------------------------- Da PC
 def test_pc():
     print("Da PC")
@@ -103,8 +118,9 @@ def test_pc():
     b.sent.clear()
     run(e, 20)
     tools = [p for p in b.sent if p.get("play") in ("magnifier", "trumpet")]
-    check("raffica Read×5 + Edit×2 in 20 s → una sola magnifier", [p["play"] for p in tools] == ["magnifier"], [p["play"] for p in tools])
-    check("con il significato (mn) per la scheda", tools and tools[0].get("mn") in VARIANTS["sta leggendo il codice"], tools and tools[0].get("mn"))
+    check("raffica Read×5 + Edit×2 in 20 s → solo magnifier (sta leggendo)", tools and set(p["play"] for p in tools) == {"magnifier"}, [p["play"] for p in tools])
+    rd = [p for p in tools if p.get("mn") in VARIANTS["sta leggendo il codice"]]
+    check("con il significato (mn) per la scheda", len(rd) == 1, [p.get("mn") for p in tools])
     b.sent.clear()
     for _ in range(4):
         hook(e, "tool", tool_name="Grep"); CLOCK.go(1)
@@ -351,7 +367,7 @@ def test_auto_quiet():
 
 
 if __name__ == "__main__":
-    for t in (test_pc, test_privacy, test_remote, test_auto, test_quiet, test_touch, test_payload, test_auto_quiet):
+    for t in (test_pc_working, test_pc, test_privacy, test_remote, test_auto, test_quiet, test_touch, test_payload, test_auto_quiet):
         try:
             t()
         except Exception:

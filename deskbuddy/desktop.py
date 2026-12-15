@@ -1,7 +1,7 @@
-"""Desk Buddy as a normal desktop app: its own window around the local page, plus a tray icon.
+"""Clawdy as a normal desktop app: its own window around the local page, plus a tray icon.
 
 The page is the same one the browser used to show; here it lives in a native window
-(pywebview: WebView2 on Windows). Closing the window hides it and Desk Buddy keeps
+(pywebview: WebView2 on Windows). Closing the window hides it and Clawdy keeps
 running in the tray (the hooks need it running); "Esci" in the tray menu quits for real.
 
 Without pywebview (or without the WebView2 runtime) it falls back to the browser, so the
@@ -21,7 +21,7 @@ from .config import PORT, data_dir
 from .log import log
 
 URL = f"http://127.0.0.1:{PORT}"
-TITLE = "Desk Buddy"
+TITLE = "Clawdy"
 
 
 def _quiet_stdio() -> None:
@@ -52,7 +52,7 @@ def webview2_available() -> bool:
 
 
 def _ask_existing_to_show() -> bool:
-    """Another Desk Buddy already owns the port: ask it to show its window, then we can exit."""
+    """Another Clawdy already owns the port: ask it to show its window, then we can exit."""
     try:
         req = urllib.request.Request(URL + "/api/window/show", data=b"{}", method="POST",
                                      headers={"Content-Type": "application/json"})
@@ -92,7 +92,7 @@ def run() -> int:
         run_browser(open_browser=True)
         return 0
 
-    log.info("==== Desk Buddy %s (finestra) · Python %s", __version__, sys.version.split()[0])
+    log.info("==== Clawdy %s (finestra) · Python %s", __version__, sys.version.split()[0])
     httpd, app = start_server()
     if httpd is None:                                  # already running: show that one and leave
         if not _ask_existing_to_show():
@@ -144,7 +144,7 @@ def run() -> int:
     # tray icon (optional)
     try:
         import pystray
-        menu = pystray.Menu(pystray.MenuItem("Apri Desk Buddy", lambda *_: show(), default=True),
+        menu = pystray.Menu(pystray.MenuItem("Apri Clawdy", lambda *_: show(), default=True),
                             pystray.MenuItem("Schermino sempre in vista", lambda *_: toggle_pip()),
                             pystray.MenuItem("Esci", quit_app))
         state["tray"] = pystray.Icon("deskbuddy", tray_image(), TITLE, menu)
@@ -192,7 +192,7 @@ def run() -> int:
                 link.close()                           # free the USB port and the Bluetooth connection
             except Exception:  # noqa: BLE001
                 pass
-    log.info("==== Desk Buddy chiuso")
+    log.info("==== Clawdy chiuso")
     # the small tkinter window lives in its own thread: at interpreter shutdown Tcl can hang and keep the process alive
     # (it happened: window closed, DeskBuddy.exe still running and holding the files), so leave for real
     os._exit(0)

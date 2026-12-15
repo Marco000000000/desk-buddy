@@ -1,7 +1,7 @@
-"""«Installa Desk Buddy.exe»: one file that installs the app on Windows, with nothing else needed.
+"""«Installa Clawdy.exe»: one file that installs the app on Windows, with nothing else needed.
 
 It carries the whole app (dist\\DeskBuddy, zipped as payload.zip inside the exe) and:
-  - closes Desk Buddy if it is running, then copies the app to %LOCALAPPDATA%\\Programs\\DeskBuddy (no admin rights);
+  - closes Clawdy if it is running, then copies the app to %LOCALAPPDATA%\\Programs\\DeskBuddy (no admin rights);
   - makes the Start menu shortcut, and if wanted the desktop one and the start with Windows;
   - connects Claude Code (hooks + status line, the same as the «Collega» button) if Claude Code is installed;
   - registers itself in Windows' «App installate», with an uninstaller (uninstall.cmd) that undoes all of it.
@@ -23,7 +23,7 @@ import winreg
 import zipfile
 from pathlib import Path
 
-APP = "Desk Buddy"
+APP = "Clawdy"
 TARGET = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Programs" / "DeskBuddy"
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\DeskBuddy"
 NO_WINDOW = 0x08000000                                     # CREATE_NO_WINDOW: helper commands without a black window
@@ -51,13 +51,13 @@ def folder(name: str) -> Path:
 def shortcut(lnk: Path, target: Path) -> None:
     lnk.parent.mkdir(parents=True, exist_ok=True)
     ps = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut('{l}');$s.TargetPath='{t}';"
-          "$s.WorkingDirectory='{w}';$s.IconLocation='{t},0';$s.Description='Desk Buddy';$s.Save()").format(
+          "$s.WorkingDirectory='{w}';$s.IconLocation='{t},0';$s.Description='Clawdy';$s.Save()").format(
         l=str(lnk).replace("'", "''"), t=str(target).replace("'", "''"), w=str(target.parent).replace("'", "''"))
     subprocess.run(["powershell", "-NoProfile", "-Command", ps], creationflags=NO_WINDOW, check=False)
 
 
 def close_running() -> None:
-    """Asks the running app to close (as «Chiudi Desk Buddy» does), then makes sure it is gone."""
+    """Asks the running app to close (as «Chiudi Clawdy» does), then makes sure it is gone."""
     try:
         req = urllib.request.Request("http://127.0.0.1:47321/api/quit", data=b"{}", method="POST",
                                      headers={"Content-Type": "application/json", "Host": "127.0.0.1:47321"})
@@ -75,7 +75,7 @@ def claude_code_present() -> bool:
 
 
 def install(desktop: bool, autostart: bool, claude: bool, step) -> None:
-    step("Chiudo Desk Buddy, se è aperto…")
+    step("Chiudo Clawdy, se è aperto…")
     close_running()
     step("Copio l'app…")
     if TARGET.exists():
@@ -91,6 +91,11 @@ def install(desktop: bool, autostart: bool, claude: bool, step) -> None:
                 shutil.move(str(p), str(TARGET / p.name))
             inner.rmdir()
     step("Creo le icone…")
+    for old in ("Programs", "Desktop", "Startup"):           # the shortcuts of before the new name (Desk Buddy)
+        try:
+            (folder(old) / "Desk Buddy.lnk").unlink()
+        except OSError:
+            pass
     links = [folder("Programs") / f"{APP}.lnk"]
     shortcut(links[0], exe)
     if desktop:
@@ -103,7 +108,7 @@ def install(desktop: bool, autostart: bool, claude: bool, step) -> None:
         step("Collego Claude Code…")
         subprocess.run([str(TARGET / "DeskBuddyHook.exe"), "install"], capture_output=True, creationflags=NO_WINDOW)
     step("La registro fra le app installate…")
-    lines = ["@echo off", "rem Disinstalla Desk Buddy (creato dall'installatore)",
+    lines = ["@echo off", "rem Disinstalla Clawdy (creato dall'installatore)",
              'taskkill /IM DeskBuddy.exe /F >nul 2>&1',
              f'"{TARGET / "DeskBuddyHook.exe"}" uninstall >nul 2>&1']
     lines += [f'del "{l}" >nul 2>&1' for l in links]
@@ -131,7 +136,7 @@ def main() -> None:
     from tkinter import ttk
 
     root = tk.Tk()
-    root.title("Installa Desk Buddy")
+    root.title("Installa Clawdy")
     root.resizable(False, False)
     try:
         root.iconbitmap(str(Path(getattr(sys, "_MEIPASS", ".")) / "icon.ico"))
@@ -139,14 +144,14 @@ def main() -> None:
         pass
     pad = {"padx": 22}
     font = ("Segoe UI", 10)
-    tk.Label(root, text="Desk Buddy", font=("Segoe UI", 16, "bold")).pack(anchor="w", pady=(18, 0), **pad)
+    tk.Label(root, text="Clawdy", font=("Segoe UI", 16, "bold")).pack(anchor="w", pady=(18, 0), **pad)
     again = installed()
-    tk.Label(root, text=("Desk Buddy è già installato: lo aggiorno alla versione nuova.\nLe tue impostazioni restano." if again
+    tk.Label(root, text=("Clawdy è già installato: lo aggiorno alla versione nuova.\nLe tue impostazioni restano." if again
                          else "Il compagno da scrivania che segue Claude Code.\nNon serve installare nient'altro."),
              font=font, justify="left").pack(anchor="w", pady=(4, 12), **pad)
     v_desk, v_auto = tk.BooleanVar(value=True), tk.BooleanVar(value=True)
     v_cc = tk.BooleanVar(value=claude_code_present())
-    for text, var, ok in (("Icona sul desktop", v_desk, True), ("Avvia Desk Buddy insieme a Windows", v_auto, True),
+    for text, var, ok in (("Icona sul desktop", v_desk, True), ("Avvia Clawdy insieme a Windows", v_auto, True),
                           ("Collega Claude Code" + ("" if claude_code_present() else " (non l'ho trovato su questo PC)"), v_cc,
                            claude_code_present())):
         cb = tk.Checkbutton(root, text=text, variable=var, font=font, anchor="w")
@@ -174,7 +179,7 @@ def main() -> None:
             status.configure(text="Non sono riuscito a installarla: " + err, fg="#b83a2e")
             go.configure(state="normal")
             return
-        status.configure(text="Fatto! Desk Buddy è installato e si sta aprendo.", fg="#237a4b")
+        status.configure(text="Fatto! Clawdy è installato e si sta aprendo.", fg="#237a4b")
         close.configure(text="Chiudi")
         go.pack_forget()
         subprocess.Popen([str(TARGET / "DeskBuddy.exe")], cwd=str(TARGET))

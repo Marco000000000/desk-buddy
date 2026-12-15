@@ -67,7 +67,7 @@ def main() -> None:
             a = M.strip_to_anim(folder / e["file"], int(e["frames"]), float(e["fps"]), f"{cid}/{name}", 4 if cid == "clawd" else 1,
                                 bool(e.get("pingpong")), keep)
             a = crop(a)
-            if a.w > 55 or a.h > 37:
+            if a.w > 55 or a.h > 41:                          # (the board scales any size; 41: Chiaretta's hair)
                 raise SystemExit(f"{cid}/{name} esce dal palco")
             pal = [gif_anim.rgb565(c) for c in a.palette] + [0] * (16 - len(a.palette))
             pal[0] = 0

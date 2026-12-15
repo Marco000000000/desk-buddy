@@ -90,7 +90,7 @@
     }
     function showPillow() {
       notice.style.display = "block"; notice.replaceChildren(el("strong", { text: "Serve Pillow per le GIF. " }),
-        "Apri un terminale e scrivi: ", el("code", { text: "python -m pip install --user pillow" }), ", poi riavvia Desk Buddy.");
+        "Apri un terminale e scrivi: ", el("code", { text: "python -m pip install --user pillow" }), ", poi riavvia Clawdy.");
     }
     file.addEventListener("change", function () { addFiles(file.files); file.value = ""; });
     ["dragover", "dragenter"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.style.borderColor = "var(--accent)"; }); });

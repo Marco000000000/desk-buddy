@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Desk Buddy · altre impostazioni</title>
+<title>Clawdy · impostazioni</title>
 <link rel="stylesheet" href="/app.css">
 <script src="/theme.js"></script>
 <script src="/customize.js"></script>
@@ -26,39 +26,135 @@ pre { margin: 8px 0 0; background: var(--field); border: 1px solid var(--line); 
 .subh { margin: 14px 0 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
 .close { display: grid; justify-items: center; gap: 6px; padding: 26px 0 6px; border-top: 1px solid var(--line); margin-top: 18px; }
 .close p { margin: 0; color: var(--muted); font-size: 13px; text-align: center; max-width: 44ch; }
+/* pictures first: every part has its icon, a short line at most */
+svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.map { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0 6px; }
+.map a { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font-size: 13px; font-weight: 700; text-align: center; }
+.map a:hover { border-color: var(--accent); }
+.map .ic, .sec > h2 .ic { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--soft); color: var(--accent); }
+.map svg, .sec > h2 svg { width: 21px; height: 21px; }
+.sec > h2 { display: flex; align-items: center; gap: 10px; }
+.sec > h2 .ic { width: 32px; height: 32px; }
+.sec > h2 svg { width: 18px; height: 18px; }
+.sec { scroll-margin-top: 12px; }
+.lead.small { display: flex; gap: 8px; align-items: flex-start; font-size: 13.5px; }
+.lock { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.state { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; }
+.state .t { flex: 1; font-weight: 700; }
+.batt { position: relative; width: 30px; height: 15px; border: 2px solid var(--ink); border-radius: 4px; }
+.batt::after { content: ""; position: absolute; right: -5px; top: 3px; width: 3px; height: 5px; background: var(--ink); border-radius: 0 2px 2px 0; }
+.batt i { position: absolute; left: 1px; top: 1px; bottom: 1px; background: var(--ok); border-radius: 1px; }
+.tiles4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.tiles4 button { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 12.5px; color: var(--muted); }
+.tiles4 svg { width: 24px; height: 24px; }
+.tiles4 button[aria-pressed="true"] { border: 2px solid var(--accent); color: var(--ink); font-weight: 700; padding: 11px 3px 9px; }
+.tiles4 button[aria-pressed="true"] svg { color: var(--accent); }
+.acts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.act2 { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; border: 1px solid var(--line); background: transparent; cursor: pointer; font-weight: 700; flex-wrap: wrap; text-align: left; }
+.act2 svg { width: 20px; height: 20px; }
+.act2 small { flex-basis: 100%; font-weight: 400; color: var(--muted); font-size: 12px; margin: -4px 0 0 30px; }
+.act2:disabled { opacity: .45; cursor: default; }
+.cards2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.card { display: grid; justify-items: center; align-content: start; gap: 8px; padding: 14px 10px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); text-align: center; font-size: 13.5px; cursor: default; }
+label.card { cursor: pointer; }
+.card.wide { grid-column: 1 / -1; }
+.card .big { display: grid; place-items: center; height: 30px; color: var(--accent); } .card .big svg { width: 28px; height: 28px; }
+.pill-demo { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 999px; background: #1b1d1b; color: #faf9f5; font-size: 12px; font-weight: 700; }
+.pill-demo i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.gauge { position: relative; width: 100%; height: 10px; border-radius: 999px; background: linear-gradient(90deg, #788c5d 0 60%, #d9a05b 60% 85%, #c0392b 85%); opacity: .9; }
+.gauge em { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--ink); }
+.scenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.scene { display: grid; justify-items: center; gap: 4px; padding: 8px 4px 7px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); cursor: pointer; font-size: 12px; line-height: 1.2; text-align: center; color: var(--muted); }
+.scene b { color: var(--ink); font-size: 12.5px; }
+.scene canvas { width: 56px; height: 42px; image-rendering: pixelated; }
+.scene.mine { border-color: var(--accent); }
+.scene[aria-expanded="true"] { border: 2px solid var(--accent); padding: 7px 3px 6px; }
+.ph-edit { margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.ph-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.ph-line { display: flex; align-items: center; gap: 8px; min-height: 40px; border-bottom: 1px solid var(--line); }
+.ph-line span { flex: 1; } .ph-line button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 18px; padding: 4px 8px; }
+.ph-line button:hover { color: var(--crit); }
+.ph-add { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.ph-add input { flex: 1; min-width: 0; background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; }
+.cnt { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; } .cnt.over { color: var(--crit); font-weight: 700; }
+.board-pill { margin-top: 10px; display: grid; place-items: center; background: #000; border-radius: 10px; padding: 12px; min-height: 58px; }
+.board-pill span { display: inline-flex; align-items: center; gap: 8px; max-width: 220px; background: #1b1d1b; color: #faf9f5; border-radius: 16px; padding: 6px 14px 6px 12px; font-size: 13px; font-weight: 700; line-height: 1.25; }
+.board-pill span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; }
+.board-pill span:empty { display: none; }
+.steps { list-style: none; padding: 0; margin: 6px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; counter-reset: st; }
+.steps li { display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 12.5px; padding: 12px 6px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.steps svg { width: 24px; height: 24px; color: var(--accent); }
+@media (max-width: 380px) { .map, .tiles4 { grid-template-columns: repeat(2, 1fr); } .steps { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <button class="linkbtn" onclick="location.href='/'">← Indietro</button>
-    <h1>Altre impostazioni</h1>
-    <button class="linkbtn" id="theme-btn">Personaggio e colori</button>
+    <h1>Impostazioni</h1>
   </header>
 
-  <section class="sec" aria-labelledby="h-screen">
-    <h2 id="h-screen">Sullo schermo</h2>
-    <p class="lead">Valgono per tutte le modalità.</p>
-    <div class="rows">
-      <div class="r"><label for="mn-on">Scritte sotto il personaggio<small>Una riga che dice cosa sta facendo</small></label><span class="sw"><input type="checkbox" id="mn-on"><i></i></span></div>
-      <div class="r"><label for="aq">Passa da solo a «Tranquilla» se non succede niente da<small>Così la batteria della scheda non si consuma se te ne dimentichi. Un tocco la riporta com'era.</small></label>
-        <select id="aq"><option value="0">mai</option><option value="1">1 minuto</option><option value="2">2 minuti</option><option value="5">5 minuti</option><option value="10">10 minuti</option><option value="15">15 minuti</option><option value="30">30 minuti</option><option value="60">1 ora</option><option value="120">2 ore</option><option value="240">4 ore</option></select></div>
-      <div class="r"><label for="high">Avvisa quando la sessione supera</label>
-        <select id="high"><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="95">95%</option></select></div>
+  <!-- the map of this page: one picture per part, tap to go there -->
+  <nav class="map" aria-label="Parti delle impostazioni">
+    <a href="#s-board"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2.5"/><rect x="6" y="8" width="12" height="7" rx="1"/><path d="M9 21h6"/></svg></span>Scheda</a>
+    <a href="#s-screen"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 17h16"/><path d="M6 13h12"/><circle cx="12" cy="7" r="3"/></svg></span>Schermo</a>
+    <a href="#s-lines"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6l-5 4v-4a3 3 0 0 1-2-3z"/><path d="M8 8h8M8 11h5"/></svg></span>Frasi</a>
+    <a href="#s-cc"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M12 15h5"/></svg></span>Claude Code</a>
+    <a href="#s-chars"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.7-3 2.7-4.5 5-4.5s4.3 1.5 5 4.5M13 15.2c.9-.5 1.9-.7 3-.7 2.3 0 4.3 1.5 5 4.5"/></svg></span>Personaggi</a>
+    <a href="#s-legend"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>Significati</a>
+    <a href="#s-gift"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M12 9v12M3 13h18M12 9c-1-3-5-4-5-1.5S10 9 12 9c2 0 5-0 5-1.5S13 6 12 9"/></svg></span>Regalo</a>
+  </nav>
+
+  <section class="sec" id="s-board" aria-labelledby="h-board">
+    <h2 id="h-board"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2.5"/><rect x="6" y="8" width="12" height="7" rx="1"/><path d="M9 21h6"/></svg></span>La scheda</h2>
+    <div class="state"><span class="dot" id="dev-dot"></span><span class="t" id="dev-text">…</span><span class="batt" id="batt" hidden><i id="batt-fill"></i></span></div>
+    <div class="tiles4" role="group" aria-label="Come si collega" id="dev-mode">
+      <button data-v="auto"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></svg>Automatico</button>
+      <button data-v="usb"><svg viewBox="0 0 24 24"><path d="M12 3v13M8 7l4-4 4 4M7 12v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2"/></svg>Cavo USB</button>
+      <button data-v="ble"><svg viewBox="0 0 24 24"><path d="m7 7 10 10-5 4V3l5 4L7 17"/></svg>Bluetooth</button>
+      <button data-v="off"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>Non collegare</button>
+    </div>
+    <div class="acts2">
+      <button class="act2" id="reboot-btn"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>Riavvia</button>
+      <button class="act2" id="off-btn"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/></svg>Spegni<small>si riaccende al tocco</small></button>
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="h-legend">
-    <h2 id="h-legend">Cosa vuol dire ogni animazione</h2>
-    <p class="lead">Per ogni modalità, cosa significa ogni animazione e da dove arriva il segnale. La stessa frase compare sotto il personaggio.</p>
-    <div class="tabs" id="legend-tabs" role="tablist"></div>
-    <div id="legend"></div>
+  <section class="sec" id="s-screen" aria-labelledby="h-screen">
+    <h2 id="h-screen"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 17h16"/><path d="M6 13h12"/><circle cx="12" cy="7" r="3"/></svg></span>Sullo schermo</h2>
+    <div class="cards2">
+      <label class="card" for="mn-on"><span class="pill-demo"><i></i>sto lavorando</span><b>Scritte</b><span class="sw"><input type="checkbox" id="mn-on"><i></i></span></label>
+      <div class="card"><span class="big"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span><b>Tranquilla da sola dopo</b>
+        <select id="aq" aria-label="Tranquilla da sola dopo"><option value="0">mai</option><option value="1">1 min</option><option value="2">2 min</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 ora</option><option value="120">2 ore</option><option value="240">4 ore</option></select></div>
+      <div class="card wide"><b>Avviso quando la sessione supera</b>
+        <div class="gauge" aria-hidden="true"><i id="gauge-fill"></i><em id="gauge-mark"></em></div>
+        <select id="high" aria-label="Avviso quando la sessione supera"><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="95">95%</option></select></div>
+    </div>
   </section>
 
-  <section class="sec" aria-labelledby="h-chars">
-    <h2 id="h-chars">Personaggi sulla scheda</h2>
-    <p class="lead">I personaggi di serie sono già sulla scheda. Le mascotte che crei tu si copiano da qui, con la scheda collegata: bastano pochi secondi e si fa una volta sola.</p>
-    <h3 class="subh">Nella memoria della scheda adesso</h3>
+  <section class="sec" id="s-lines" aria-labelledby="h-lines">
+    <h2 id="h-lines"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-6l-5 4v-4a3 3 0 0 1-2-3z"/><path d="M8 8h8M8 11h5"/></svg></span>Le frasi</h2>
+    <p class="lead">Cosa dice <b id="ph-name">il personaggio</b> in ogni scena. Più frasi: una a caso ogni volta.</p>
+    <div class="scenes" id="ph-grid"></div>
+    <div class="ph-edit" id="ph-edit" hidden>
+      <div class="ph-head"><span id="ph-thumb"></span><b id="ph-title"></b></div>
+      <div id="ph-list"></div>
+      <div class="ph-add"><input id="ph-new" maxlength="39" placeholder="Scrivi una frase…" aria-label="Nuova frase"><span class="cnt" id="ph-cnt">0/39</span><button class="btn" id="ph-addbtn">Aggiungi</button></div>
+      <div class="board-pill" aria-hidden="true"><span id="ph-preview"></span></div>
+      <div class="btns"><button class="btn q" id="ph-reset">Rimetti le frasi di serie</button><button class="btn q" id="ph-close">Fatto</button></div>
+    </div>
+  </section>
+
+  <section class="sec" id="s-cc" aria-labelledby="h-cc">
+    <h2 id="h-cc"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M12 15h5"/></svg></span>Claude Code</h2>
+    <div class="state"><span class="dot" id="cc-dot"></span><span class="t" id="cc-text">…</span><button class="btn" id="cc-btn">…</button></div>
+    <p class="lead small"><svg class="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Legge solo i nomi delle azioni e i consumi: mai password né quello che scrivi.</p>
+  </section>
+
+  <section class="sec" id="s-chars" aria-labelledby="h-chars">
+    <h2 id="h-chars"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.7-3 2.7-4.5 5-4.5s4.3 1.5 5 4.5M13 15.2c.9-.5 1.9-.7 3-.7 2.3 0 4.3 1.5 5 4.5"/></svg></span>Personaggi sulla scheda</h2>
+    <div class="btns" style="padding-top:0"><button class="btn" id="theme-btn">Scegli personaggio e colori</button></div>
+    <h3 class="subh">Nella memoria della scheda</h3>
     <div id="onb-list"><p class="lead">Collega la scheda per vedere cosa c'è.</p></div>
     <div class="btns"><button class="btn q" id="onb-refresh">Guarda di nuovo</button></div>
     <h3 class="subh">Copia le tue mascotte</h3>
@@ -67,29 +163,25 @@ pre { margin: 8px 0 0; background: var(--field); border: 1px solid var(--line); 
     <div id="bc-bar" class="bar2" hidden><div id="bc-fill"></div></div>
   </section>
 
-  <section class="sec" aria-labelledby="h-gift">
-    <h2 id="h-gift">Prepara per il regalo</h2>
-    <p class="lead">La scheda torna come nuova e si spegne. Alla prima accensione fa il tutorial con Clawd, che finisce con il codice QR per scaricare l'app; poi resta Clawd, e il resto si sceglie dall'app o dal menù. Dopo averlo premuto, scollega il cavo: ricollegandola al PC il tutorial partirebbe subito.</p>
+  <section class="sec" id="s-legend" aria-labelledby="h-legend">
+    <h2 id="h-legend"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>Cosa vuol dire ogni scena</h2>
+    <div class="tabs" id="legend-tabs" role="tablist"></div>
+    <div id="legend"></div>
+  </section>
+
+  <section class="sec" id="s-gift" aria-labelledby="h-gift">
+    <h2 id="h-gift"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M12 9v12M3 13h18M12 9c-1-3-5-4-5-1.5S10 9 12 9c2 0 5-0 5-1.5S13 6 12 9"/></svg></span>Prepara per il regalo</h2>
+    <ol class="steps" aria-label="Cosa succede">
+      <li><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></svg>Torna come nuova</li>
+      <li><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 7a8 8 0 1 0 11.4 0"/></svg>Si spegne: scollega il cavo</li>
+      <li><svg viewBox="0 0 24 24"><path d="M9 11V5a2 2 0 0 1 4 0v6M13 10V8a2 2 0 0 1 4 0v5a7 7 0 0 1-7 7c-2.5 0-4-1.5-5.5-3.5L3 14a2 2 0 0 1 3-2.5L9 14"/></svg>Al primo tocco: tutorial con Clawd e il QR</li>
+    </ol>
     <div class="btns"><button class="btn" id="gift-btn">Prepara la scheda per il regalo</button></div>
   </section>
 
-  <section class="sec" aria-labelledby="h-cc">
-    <h2 id="h-cc">Claude Code</h2>
-    <p class="lead">Desk Buddy legge solo i nomi delle azioni di Claude Code e i consumi. Non legge mai le password né quello che scrivi.</p>
-    <div class="r"><span class="dot" id="cc-dot"></span><span class="t" id="cc-text">…</span><button class="btn" id="cc-btn">…</button></div>
-  </section>
-
-  <section class="sec" aria-labelledby="h-diag">
-    <h2 id="h-diag">Se qualcosa non va</h2>
-    <p class="lead">Controlla da dove arrivano i consumi e copia il rapporto da mandare a chi ti aiuta. Non contiene password né messaggi.</p>
-    <div class="btns"><button class="btn" id="diag-run">Controlla</button><button class="btn q" id="diag-copy" hidden>Copia il rapporto</button></div>
-    <pre id="diag-out" hidden></pre>
-    <details id="ev-box"><summary>Ultime cose successe</summary><div id="events"></div></details>
-  </section>
-
   <div class="close">
-    <button class="btn q" id="quit-btn">Chiudi Desk Buddy</button>
-    <p>Se chiudi la finestra con la X, Desk Buddy resta acceso nell'icona vicino all'orologio. Questo pulsante lo chiude del tutto.</p>
+    <button class="btn q" id="quit-btn">Chiudi Clawdy</button>
+    <p>La X della finestra lo lascia acceso vicino all'orologio; questo lo chiude del tutto.</p>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -113,6 +205,7 @@ pre { margin: 8px 0 0; background: var(--field); border: 1px solid var(--line); 
     return e;
   }
   DeskTheme.mount($("theme-btn"));
+  DeskTheme.onChange(() => { if (S) { api("/api/sprites?set=" + encodeURIComponent(DeskTheme.current().sprites)).then(sp => { SPR = sp.sprites || {}; FACE = (sp.meta || {}).face; loadLines(); renderLegend(); }).catch(() => {}); } });
 
   // ---------- legend: what each animation means in every mode, and where the signal comes from ----------
   const LEG_TABS = [["auto", "Automatica"], ["pc", "Segue Claude"], ["remote", "Segue i consumi"], ["quiet", "Tranquilla"],
@@ -157,6 +250,32 @@ pre { margin: 8px 0 0; background: var(--field); border: 1px solid var(--line); 
       el("em", { text: plainSource(x.source) }))));
   }
 
+  // ---------- la scheda ----------
+  function renderBoard() {
+    const d = S.device || {}, conn = d.link === "usb" ? "cavo USB" : d.link === "ble" ? "Bluetooth" : null;
+    const b = S.battery, bat = conn && b && b.pct >= 0 && Date.now() / 1000 - b.at < 120 ? " · batteria " + b.pct + "%" : "";
+    $("dev-dot").className = "dot " + (conn ? "ok" : d.mode === "off" ? "" : "warn");
+    $("dev-text").textContent = conn ? "Collegata con " + conn + bat : d.mode === "off" ? "Non collegata (scelta tua)" : "La cerco… se è spenta, toccala per riaccenderla";
+    document.querySelectorAll("#dev-mode button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === d.mode)));
+    $("reboot-btn").disabled = $("off-btn").disabled = !conn;
+    const showBat = !!(conn && b && b.pct >= 0 && Date.now() / 1000 - b.at < 120);
+    $("batt").hidden = !showBat;
+    if (showBat) { $("batt-fill").style.width = "calc(" + Math.max(4, Math.min(100, b.pct)) + "% - 2px)"; $("batt").title = "Batteria " + b.pct + "%"; }
+  }
+  document.querySelectorAll("#dev-mode button").forEach(x => x.addEventListener("click", async () => {
+    const r = await api("/api/device", { mode: x.dataset.v }); S.device = r.device; renderBoard();
+  }));
+  $("reboot-btn").addEventListener("click", async () => {
+    if (!(await DeskAsk("Riavviare la scheda? Si spegne e si riaccende da sola, in pochi secondi.", "Riavvia"))) return;
+    const r = await api("/api/board/reboot", {});
+    toast(r.ok ? "La scheda si sta riavviando" : "Non riesco a raggiungere la scheda");
+  });
+  $("off-btn").addEventListener("click", async () => {
+    if (!(await DeskAsk("Spegnere la scheda? Si riaccende solo toccando il suo schermo.", "Spegni"))) return;
+    const r = await api("/api/board/off", {});
+    toast(r.ok ? "Scheda spenta: toccala per riaccenderla" : "Non riesco a raggiungere la scheda");
+  });
+
   // ---------- regalo ----------
   $("gift-btn").addEventListener("click", async () => {
     if (!(await DeskAsk("Preparare la scheda per il regalo? Torna come nuova (Clawd e il tutorial alla prima accensione) e si spegne.", "Prepara"))) return;
@@ -168,12 +287,76 @@ pre { margin: 8px 0 0; background: var(--field); border: 1px solid var(--line); 
   function renderScreen() {
     $("mn-on").checked = S.look.show_mn !== false;
     $("high").value = String(S.thresholds.usage_high_pct || 80);
+    $("gauge-mark").style.left = $("high").value + "%";
     const aq = S.activity_cfg && S.activity_cfg.auto_quiet_min;
     $("aq").value = String(aq == null ? 15 : aq);
   }
   $("aq").addEventListener("change", async e => { S.activity_cfg.auto_quiet_min = +e.target.value; await api("/api/activity", { auto_quiet_min: +e.target.value }); toast("Salvato"); });
   $("mn-on").addEventListener("change", async e => { await api("/api/look", { show_mn: e.target.checked }); toast(e.target.checked ? "Scritte accese" : "Scritte spente"); });
-  $("high").addEventListener("change", async e => { await api("/api/thresholds", { usage_high_pct: +e.target.value }); toast("Salvato"); });
+  $("high").addEventListener("change", async e => { $("gauge-mark").style.left = e.target.value + "%"; await api("/api/thresholds", { usage_high_pct: +e.target.value }); toast("Salvato"); });
+
+  // ---------- le frasi: per ogni scena del personaggio, cosa dice (una a caso fra quelle dell'elenco) ----------
+  const SCENES = ["waving", "dancing", "jumping_happy", "walking", "laptop", "sleep", "lurking", "face", "crab_walking", "jumping",
+                  "pointing", "cloud", "magnifier", "racing_car", "trumpet", "basketball", "skateboard", "soccer", "sailing"];
+  const MAXL = 39;
+  const PH = { ch: null, lines: {}, mine: [], open: null };
+  async function loadLines() {
+    PH.ch = DeskTheme.current().sprites;
+    const r = await api("/api/phrases?ch=" + encodeURIComponent(PH.ch));
+    PH.lines = r.lines || {}; PH.mine = r.mine || [];
+    $("ph-name").textContent = DeskTheme.current().name || PH.ch;
+    renderLineGrid();
+  }
+  function renderLineGrid() {
+    $("ph-grid").replaceChildren(...SCENES.map(id => {
+      const lst = PH.lines[id] || [];
+      const b = el("button", { class: "scene" + (PH.mine.includes(id) ? " mine" : ""), "aria-expanded": String(PH.open === id),
+        title: PH.mine.includes(id) ? "Frasi tue" : "Frasi di serie" },
+        DeskCustomize.thumb(SPR, FACE, id, 56, 42), el("b", { text: animName(id) }),
+        el("span", { text: lst.length ? "«" + lst[0] + "»" + (lst.length > 1 ? " +" + (lst.length - 1) : "") : "nessuna frase" }));
+      b.addEventListener("click", () => openLines(PH.open === id ? null : id));
+      return b;
+    }));
+  }
+  function openLines(id) {
+    PH.open = id; renderLineGrid();
+    $("ph-edit").hidden = !id;
+    if (!id) return;
+    $("ph-thumb").replaceChildren(DeskCustomize.thumb(SPR, FACE, id, 44, 33));
+    $("ph-title").textContent = animName(id);
+    const lst = PH.lines[id] || [];
+    $("ph-list").replaceChildren(...(lst.length ? lst.map((t, i) => {
+      const x = el("button", { text: "×", "aria-label": "Togli «" + t + "»", title: "Togli" });
+      x.addEventListener("click", () => saveLines(id, lst.filter((_, k) => k !== i)));
+      const row = el("div", { class: "ph-line" }, el("span", { text: t }), x);
+      row.addEventListener("mouseenter", () => { $("ph-preview").textContent = t; });
+      return row;
+    }) : [el("p", { class: "lead", text: "Nessuna frase: la scena passa senza scritta." })]));
+    $("ph-preview").textContent = lst[0] || "";
+    $("ph-new").value = ""; countLine();
+  }
+  async function saveLines(id, lst) {
+    const r = await api("/api/phrases", { ch: PH.ch, anim: id, lines: lst });
+    if (!r.ok) { toast(r.error || "Non riesco a salvare"); return; }
+    PH.lines = r.lines; if (!PH.mine.includes(id)) PH.mine.push(id);
+    if (!lst.length) PH.mine = PH.mine.filter(x => x !== id);
+    openLines(id); toast("Salvato");
+  }
+  function countLine() {
+    const n = $("ph-new").value.length;
+    $("ph-cnt").textContent = n + "/" + MAXL; $("ph-cnt").classList.toggle("over", n >= MAXL);
+    if (n) $("ph-preview").textContent = $("ph-new").value;
+  }
+  $("ph-new").addEventListener("input", countLine);
+  function addLine() {
+    const t = $("ph-new").value.trim();
+    if (!t || !PH.open) return;
+    saveLines(PH.open, (PH.lines[PH.open] || []).concat([t.slice(0, MAXL)]));
+  }
+  $("ph-addbtn").addEventListener("click", addLine);
+  $("ph-new").addEventListener("keydown", e => { if (e.key === "Enter") addLine(); });
+  $("ph-reset").addEventListener("click", () => { if (PH.open) saveLines(PH.open, []); });
+  $("ph-close").addEventListener("click", () => openLines(null));
 
   // ---------- Claude Code ----------
   function renderClaude() {
@@ -192,33 +375,11 @@ pre { margin: 8px 0 0; background: var(--field); border: 1px solid var(--line); 
     S.claude = r.status; renderClaude(); toast(on ? "Scollegato" : "Collegato: riapri Claude Code");
   });
 
-  // ---------- se qualcosa non va ----------
-  $("diag-run").addEventListener("click", async () => {
-    const out = $("diag-out"); out.hidden = false; out.textContent = "Controllo in corso… (qualche secondo)";
-    const r = await api("/api/diag", {}); out.textContent = r.report; $("diag-copy").hidden = false;
-  });
-  $("diag-copy").addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText($("diag-out").textContent); toast("Copiato"); }
-    catch (e) { const g = document.createRange(); g.selectNodeContents($("diag-out")); getSelection().removeAllRanges(); getSelection().addRange(g); toast("Premi Ctrl+C"); }
-  });
-  async function renderEvents() {
-    const log = (await api("/api/state")).log || [], groups = [];
-    for (const e of log) {      // newest first: fold repeats of the same thing into one line
-      const key = e.signal + "|" + JSON.stringify(e.outcome && (e.outcome.anim || e.outcome.why));
-      const g = groups[groups.length - 1];
-      if (g && g.key === key) g.n++; else groups.push({ key, e, n: 1 });
-    }
-    const box = $("events"); box.replaceChildren();
-    if (!groups.length) { box.append(el("div", { class: "ev", text: "Ancora niente." })); return; }
-    groups.slice(0, 20).forEach(g => box.append(el("div", { class: "ev" }, el("span", { class: "t", text: g.e.time.slice(0, 5) }), el("span", { text: g.e.it }), el("span", { class: "n", text: g.n > 1 ? "×" + g.n : "" }))));
-  }
-  $("ev-box").addEventListener("toggle", () => { if ($("ev-box").open) renderEvents(); });
-
   // ---------- chiudi ----------
   $("quit-btn").addEventListener("click", async () => {
-    if (!(await DeskAsk("Chiudere Desk Buddy? Il personaggio e i consumi si fermano finché non lo riapri.", "Chiudi"))) return;
+    if (!(await DeskAsk("Chiudere Clawdy? Il personaggio e i consumi si fermano finché non lo riapri.", "Chiudi"))) return;
     const r = await api("/api/quit", {}).catch(() => ({ ok: true }));
-    document.body.replaceChildren(Object.assign(document.createElement("p"), { textContent: r.ok ? "Desk Buddy è stato chiuso." : "Non riesco a chiuderlo da qui: usa l'icona in basso vicino all'orologio.", style: "padding:40px;text-align:center;font-family:system-ui" }));
+    document.body.replaceChildren(Object.assign(document.createElement("p"), { textContent: r.ok ? "Clawdy è stato chiuso." : "Non riesco a chiuderlo da qui: usa l'icona in basso vicino all'orologio.", style: "padding:40px;text-align:center;font-family:system-ui" }));
   });
 
   // ---------- characters on the board ----------
@@ -282,13 +443,15 @@ pre { margin: 8px 0 0; background: var(--field); border: 1px solid var(--line); 
     es.onmessage = m => {
       const ev = JSON.parse(m.data);
       if (ev.kind === "board_install") { if (BC) BC.install = ev.data; renderChars(ev.data); }
-      else if (ev.kind === "device" && BC) { BC.connected = !!ev.data.link; renderChars(); }
+      else if (ev.kind === "device") { S.device = ev.data; renderBoard(); if (BC) { BC.connected = !!ev.data.link; renderChars(); } }
+      else if (ev.kind === "battery") { S.battery = ev.data; renderBoard(); }
+      else if (ev.kind === "look" && "show_mn" in ev.data) { S.look.show_mn = ev.data.show_mn; renderScreen(); }
     };
   }
   (async function init() {
     S = await api("/api/state");
     try { const sp = await api("/api/sprites?set=" + encodeURIComponent(DeskTheme.current().sprites)); SPR = sp.sprites || {}; FACE = (sp.meta || {}).face; } catch (e) { /* no pictures */ }
-    renderScreen(); renderLegend(); renderClaude(); connect();
+    renderBoard(); renderScreen(); renderLegend(); renderClaude(); connect(); loadLines();
     try { BC = await api("/api/board/state"); renderChars(); if (BC.connected) renderOnBoard(); } catch (e) { /* app closed */ }
   })();
 })();
