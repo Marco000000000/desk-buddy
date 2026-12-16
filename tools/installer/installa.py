@@ -85,7 +85,9 @@ def hooks_connected() -> bool:
         return False
 
 
-def install(desktop: bool, autostart: bool, claude: bool, step) -> None:
+def install(desktop: bool, autostart: bool, claude: bool, step) -> str:
+    """Returns a note for the last line of the window ("" = nothing to say)."""
+    note = ""
     step("Chiudo Clawdy, se è aperto…")
     close_running()
     step("Copio l'app…")
@@ -118,7 +120,9 @@ def install(desktop: bool, autostart: bool, claude: bool, step) -> None:
         shortcut(links[-1], exe)
     if (claude or hooks_connected()) and claude_code_present():
         step("Collego Claude Code…")
-        subprocess.run([str(TARGET / "DeskBuddyHook.exe"), "install"], capture_output=True, creationflags=NO_WINDOW)
+        res = subprocess.run([str(TARGET / "DeskBuddyHook.exe"), "install"], capture_output=True, creationflags=NO_WINDOW)
+        if res.returncode == 2:                             # the claude program is not on this PC
+            note = "Non trovo Claude Code su questo PC: installalo, poi premi «Collega» nell'app."
     step("La registro fra le app installate…")
     lines = ["@echo off", "rem Disinstalla Clawdy (creato dall'installatore)",
              f'taskkill /IM {EXE} /F >nul 2>&1',
@@ -136,6 +140,7 @@ def install(desktop: bool, autostart: bool, claude: bool, step) -> None:
             winreg.SetValueEx(k, name, 0, winreg.REG_SZ, val)
         for name, val in (("NoModify", 1), ("NoRepair", 1), ("EstimatedSize", size_kb)):
             winreg.SetValueEx(k, name, 0, winreg.REG_DWORD, val)
+    return note
 
 
 def installed() -> bool:
@@ -185,13 +190,14 @@ def main() -> None:
     def step(text):
         root.after(0, lambda: status.configure(text=text))
 
-    def done(err):
+    def done(err, note=""):
         bar.stop()
         if err:
             status.configure(text="Non sono riuscito a installarla: " + err, fg="#b83a2e")
             go.configure(state="normal")
             return
-        status.configure(text="Fatto! Clawdy è installato e si sta aprendo.", fg="#237a4b")
+        status.configure(text="Fatto! Clawdy è installato e si sta aprendo." + ("\n" + note if note else ""),
+                         fg="#b8641e" if note else "#237a4b", justify="left")
         close.configure(text="Chiudi")
         go.pack_forget()
         subprocess.Popen([str(TARGET / EXE)], cwd=str(TARGET))
@@ -202,8 +208,8 @@ def main() -> None:
 
         def work():
             try:
-                install(v_desk.get(), v_auto.get(), v_cc.get(), step)
-                root.after(0, lambda: done(""))
+                note = install(v_desk.get(), v_auto.get(), v_cc.get(), step)
+                root.after(0, lambda: done("", note))
             except Exception as ex:  # noqa: BLE001 - shown in the window, in plain words
                 root.after(0, lambda: done(str(ex)))
         threading.Thread(target=work, daemon=True).start()

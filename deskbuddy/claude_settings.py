@@ -80,11 +80,35 @@ def _is_ours(cmd: str | None) -> bool:
     return bool(cmd) and MARKER in cmd.lower()
 
 
-def status() -> dict:
+MISSING = "Non trovo Claude Code su questo PC: installalo, poi premi di nuovo «Collega»."
+_found = {"at": 0.0, "path": ""}
+
+
+def claude_path(cfg: Config | None = None) -> str:
+    """Where the `claude` program is ("" = not installed, or somewhere we don't know).
+
+    The command typed in the settings (`claude_cmd`) wins. Looked up at most every 30 s:
+    the page asks for the status every few seconds."""
+    custom = (cfg.get("claude_cmd") or "") if cfg is not None else ""
+    if custom:
+        return custom
+    if time.time() - _found["at"] > 30:
+        from .usage_cache import find_claude
+        _found.update(at=time.time(), path=find_claude() or "")
+    return _found["path"]
+
+
+class ClaudeMissing(RuntimeError):
+    pass
+
+
+def status(cfg: Config | None = None) -> dict:
+    claude = claude_path(cfg)
     try:
         s = _load()
     except (OSError, ValueError) as e:
-        return {"ok": False, "error": f"settings.json non leggibile: {e}", "hooks": [], "statusline": False}
+        return {"ok": False, "error": f"settings.json non leggibile: {e}", "hooks": [], "statusline": False,
+                "claude": claude}
     hooks = s.get("hooks") or {}
     found = []
     for event in HOOK_EVENTS:
@@ -99,10 +123,15 @@ def status() -> dict:
         "hooks": found,
         "hooks_total": len(HOOK_EVENTS),
         "statusline": _is_ours(sl.get("command")),
+        "claude": claude,                       # "" = the claude program is not on this PC
     }
 
 
 def install(cfg: Config) -> dict:
+    """Raises ClaudeMissing when Claude Code is not installed: hooks for a program that isn't there do nothing."""
+    _found["at"] = 0.0                          # look again: it may have just been installed
+    if not claude_path(cfg):
+        raise ClaudeMissing(MISSING)
     s = _load()
     _remove_ours(s, cfg, restore_statusline=False)
     launch = _launcher()

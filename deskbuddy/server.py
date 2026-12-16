@@ -518,7 +518,7 @@ def make_handler(app: App):
                 self.wfile.write(body)
             elif path == "/api/state":
                 snap = app.engine.snapshot()
-                snap["claude"] = claude_settings.status()
+                snap["claude"] = claude_settings.status(app.cfg)
                 self._json(snap)
             elif path == "/api/board/list":                    # the characters kept in the board's memory
                 try:
@@ -724,15 +724,17 @@ def make_handler(app: App):
             if path == "/api/claude/install":
                 try:
                     res = claude_settings.install(app.cfg)
+                except claude_settings.ClaudeMissing as ex:
+                    return self._json({"ok": False, "error": str(ex), "status": claude_settings.status(app.cfg)})
                 except Exception as ex:
                     return self._json({"ok": False, "error": str(ex)}, 500)
-                return self._json({"ok": True, **res, "status": claude_settings.status()})
+                return self._json({"ok": True, **res, "status": claude_settings.status(app.cfg)})
             if path == "/api/claude/uninstall":
                 try:
                     res = claude_settings.uninstall(app.cfg)
                 except Exception as ex:
                     return self._json({"ok": False, "error": str(ex)}, 500)
-                return self._json({"ok": True, **res, "status": claude_settings.status()})
+                return self._json({"ok": True, **res, "status": claude_settings.status(app.cfg)})
             if path == "/api/board/remove":                    # take one of your mascots off the board
                 cid = str(body.get("id") or "")
                 if not re.fullmatch(r"[a-z0-9_-]{1,23}", cid):
