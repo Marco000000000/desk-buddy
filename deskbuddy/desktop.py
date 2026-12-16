@@ -31,6 +31,28 @@ def _quiet_stdio() -> None:
             setattr(sys, name, open(os.devnull, "w", encoding="utf-8"))
 
 
+def _unblock_own_dlls() -> int:
+    """Removes the «downloaded from the internet» mark from the app's own DLLs (like «Proprietà → Sblocca»).
+
+    When the app folder comes out of a downloaded zip, Windows marks every file; .NET then refuses
+    to load Python.Runtime.dll and the WebView2 DLLs («Failed to resolve Python.Runtime.Loader.Initialize»)
+    and the window falls back to the browser. Only the frozen app, only DLLs inside its own folder.
+    """
+    if sys.platform != "win32" or not getattr(sys, "frozen", False):
+        return 0
+    from pathlib import Path
+    n = 0
+    for dll in Path(sys.executable).resolve().parent.rglob("*.dll"):
+        try:
+            os.remove(f"{dll}:Zone.Identifier")       # the mark is this alternate data stream
+            n += 1
+        except OSError:
+            pass                                      # not marked (the usual case)
+    if n:
+        log.info("finestra: tolto il segno «scaricato da internet» da %d DLL dell'app", n)
+    return n
+
+
 def webview2_available() -> bool:
     if sys.platform != "win32":
         return True
@@ -81,6 +103,7 @@ def run() -> int:
     _quiet_stdio()
     from .server import run as run_browser, start_server
 
+    _unblock_own_dlls()
     try:
         import webview
     except Exception as ex:  # noqa: BLE001 - not installed: browser mode
@@ -101,10 +124,15 @@ def run() -> int:
         return 0
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
-    state = {"quit": False, "tray": None, "pip": None}
+    state = {"quit": False, "tray": None, "pip": None, "browser": False}
+    stop = threading.Event()                           # set by «Esci»: ends the browser fallback below
     window = webview.create_window(TITLE, URL, width=520, height=900, min_size=(380, 560))
 
     def show() -> None:
+        if state["browser"]:                           # no window: «Apri Clawdy» opens the page
+            import webbrowser
+            webbrowser.open(URL)
+            return
         try:
             window.show()
             window.restore()
@@ -127,6 +155,7 @@ def run() -> int:
 
     def quit_app(*_a) -> None:
         state["quit"] = True
+        stop.set()
         t = state["tray"]
         if t is not None:
             try:
@@ -170,10 +199,12 @@ def run() -> int:
                       storage_path=str(storage))
     except Exception as ex:  # noqa: BLE001 - the window could not open: browser mode
         log.warning("finestra non aperta (%s): uso il browser", ex)
+        state["browser"] = True
         import webbrowser
         webbrowser.open(URL)
         try:
-            threading.Event().wait()                   # keep serving until the process is stopped
+            while not stop.wait(1):                    # keep serving until «Esci» (tray or page)
+                pass
         except KeyboardInterrupt:
             pass
     finally:
