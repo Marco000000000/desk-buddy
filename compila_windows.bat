@@ -1,5 +1,5 @@
 @echo off
-rem Crea dist\DeskBuddy-windows.zip: l'app per Windows, che non richiede Python per essere usata.
+rem Crea dist\Clawdy-windows.zip: l'app per Windows, che non richiede Python per essere usata.
 rem Da rifare dopo ogni modifica al codice. Servono Python 3.10+ e Internet (installa PyInstaller).
 cd /d "%~dp0"
 set PY=python
@@ -11,10 +11,10 @@ if not %errorlevel%==0 goto errore
 echo Compilo (un minuto circa)...
 %PY% -m PyInstaller deskbuddy_windows.spec --noconfirm
 if not %errorlevel%==0 goto errore
-powershell -NoProfile -Command "Compress-Archive -Path dist\DeskBuddy -DestinationPath dist\DeskBuddy-windows.zip -Force"
+powershell -NoProfile -Command "Compress-Archive -Path dist\Clawdy -DestinationPath dist\Clawdy-windows.zip -Force"
 if not %errorlevel%==0 goto errore
 echo.
-echo Fatto: dist\DeskBuddy-windows.zip  (estrailo in una cartella che non sposterai e avvia DeskBuddy.exe)
+echo Fatto: dist\Clawdy-windows.zip  (estrailo in una cartella che non sposterai e avvia Clawdy.exe)
 pause
 exit /b 0
 :errore

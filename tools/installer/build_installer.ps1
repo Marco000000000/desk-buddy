@@ -1,13 +1,15 @@
 # Builds dist\Installa Clawdy.exe: one file with the whole app inside (see installa.py).
 # First build the app as usual (PyInstaller deskbuddy_windows.spec into %LOCALAPPDATA%\DeskBuddyBuild\dist), then:
 #   powershell -File tools\installer\build_installer.ps1
+# GitHub Actions passes its own Python and app folder: -Py python -App dist\Clawdy
+param(
+    [string]$Py = (Join-Path $env:LOCALAPPDATA "DeskBuddyBuild\venv\Scripts\python.exe"),
+    [string]$App = (Join-Path $env:LOCALAPPDATA "DeskBuddyBuild\dist\Clawdy")
+)
 $ErrorActionPreference = "Stop"
 $Root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
-$B = Join-Path $env:LOCALAPPDATA "DeskBuddyBuild"
-$Py = Join-Path $B "venv\Scripts\python.exe"
-$App = Join-Path $B "dist\DeskBuddy"
-$Work = Join-Path $B "installer"
-if (-not (Test-Path (Join-Path $App "DeskBuddy.exe"))) { throw "Manca l'app compilata in ${App} (compilala prima)." }
+$Work = Join-Path ([System.IO.Path]::GetTempPath()) "ClawdyInstaller"
+if (-not (Test-Path (Join-Path $App "Clawdy.exe"))) { throw "Manca l'app compilata in ${App} (compilala prima)." }
 New-Item -ItemType Directory -Force $Work | Out-Null
 Remove-Item (Join-Path $Work "payload.zip") -ErrorAction SilentlyContinue
 Compress-Archive -Path (Join-Path $App "*") -DestinationPath (Join-Path $Work "payload.zip")
