@@ -36,7 +36,7 @@ jobs:
           Copy-Item Clawdy-windows.zip release/
           # this exact name: the README links to releases/latest/download/Installa.Clawdy.exe
           Copy-Item "dist/Installa Clawdy.exe" release/Installa.Clawdy.exe
-          Copy-Item scarica/clawdy-firmware.bin release/
+          Copy-Item hardware/firmware/clawdy-firmware.bin release/
       - uses: actions/upload-artifact@v4
         with:
           name: Clawdy-windows
