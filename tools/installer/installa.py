@@ -1,7 +1,8 @@
 """«Installa Clawdy.exe»: one file that installs the app on Windows, with nothing else needed.
 
-It carries the whole app (dist\\DeskBuddy, zipped as payload.zip inside the exe) and:
-  - closes Clawdy if it is running, then copies the app to %LOCALAPPDATA%\\Programs\\DeskBuddy (no admin rights);
+It carries the whole app (dist\\Clawdy, zipped as payload.zip inside the exe) and:
+  - closes Clawdy if it is running, then copies the app to %LOCALAPPDATA%\\Programs\\Clawdy (no admin rights;
+    an older install in Programs\\DeskBuddy is removed);
   - makes the Start menu shortcut, and if wanted the desktop one and the start with Windows;
   - connects Claude Code (hooks + status line, the same as the «Collega» button) if Claude Code is installed;
   - registers itself in Windows' «App installate», with an uninstaller (uninstall.cmd) that undoes all of it.
@@ -24,7 +25,9 @@ import zipfile
 from pathlib import Path
 
 APP = "Clawdy"
-TARGET = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Programs" / "DeskBuddy"
+TARGET = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Programs" / "Clawdy"
+OLD_TARGET = TARGET.with_name("DeskBuddy")                # where versions before 1.2 were installed
+EXE = "Clawdy.exe"                                        # the window (DeskBuddy.exe before 1.2)
 UNINSTALL_KEY = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\DeskBuddy"
 NO_WINDOW = 0x08000000                                     # CREATE_NO_WINDOW: helper commands without a black window
 
@@ -65,7 +68,7 @@ def close_running() -> None:
         time.sleep(3)
     except Exception:  # noqa: BLE001 - not running
         pass
-    for exe in ("DeskBuddy.exe", "DeskBuddyHook.exe"):
+    for exe in (EXE, "DeskBuddy.exe", "DeskBuddyHook.exe"):
         subprocess.run(["taskkill", "/IM", exe, "/F"], capture_output=True, creationflags=NO_WINDOW)
     time.sleep(1)
 
@@ -74,19 +77,30 @@ def claude_code_present() -> bool:
     return (Path.home() / ".claude").is_dir() or (Path.home() / ".claude.json").exists()
 
 
-def install(desktop: bool, autostart: bool, claude: bool, step) -> None:
+def hooks_connected() -> bool:
+    """Claude Code already calls our hook exe (wherever it was): its path must follow the new folder."""
+    try:
+        return "deskbuddyhook" in (Path.home() / ".claude" / "settings.json").read_text(encoding="utf-8").lower()
+    except OSError:
+        return False
+
+
+def install(desktop: bool, autostart: bool, claude: bool, step) -> str:
+    """Returns a note for the last line of the window ("" = nothing to say)."""
+    note = ""
     step("Chiudo Clawdy, se è aperto…")
     close_running()
     step("Copio l'app…")
-    if TARGET.exists():
-        shutil.rmtree(TARGET, ignore_errors=True)
+    for old in (TARGET, OLD_TARGET):
+        if old.exists():
+            shutil.rmtree(old, ignore_errors=True)
     TARGET.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(payload()) as z:
         z.extractall(TARGET)
-    exe = TARGET / "DeskBuddy.exe"
-    if not exe.exists():                                    # the zip may hold the DeskBuddy folder itself
-        inner = TARGET / "DeskBuddy"
-        if (inner / "DeskBuddy.exe").exists():
+    exe = TARGET / EXE
+    if not exe.exists():                                    # the zip may hold the Clawdy folder itself
+        inner = TARGET / "Clawdy"
+        if (inner / EXE).exists():
             for p in inner.iterdir():
                 shutil.move(str(p), str(TARGET / p.name))
             inner.rmdir()
@@ -104,12 +118,14 @@ def install(desktop: bool, autostart: bool, claude: bool, step) -> None:
     if autostart:
         links.append(folder("Startup") / f"{APP}.lnk")
         shortcut(links[-1], exe)
-    if claude and claude_code_present():
+    if (claude or hooks_connected()) and claude_code_present():
         step("Collego Claude Code…")
-        subprocess.run([str(TARGET / "DeskBuddyHook.exe"), "install"], capture_output=True, creationflags=NO_WINDOW)
+        res = subprocess.run([str(TARGET / "DeskBuddyHook.exe"), "install"], capture_output=True, creationflags=NO_WINDOW)
+        if res.returncode == 2:                             # the claude program is not on this PC
+            note = "Non trovo Claude Code su questo PC: installalo, poi premi «Collega» nell'app."
     step("La registro fra le app installate…")
     lines = ["@echo off", "rem Disinstalla Clawdy (creato dall'installatore)",
-             'taskkill /IM DeskBuddy.exe /F >nul 2>&1',
+             f'taskkill /IM {EXE} /F >nul 2>&1',
              f'"{TARGET / "DeskBuddyHook.exe"}" uninstall >nul 2>&1']
     lines += [f'del "{l}" >nul 2>&1' for l in links]
     lines += [f'reg delete "HKCU\\{UNINSTALL_KEY}" /f >nul 2>&1',
@@ -124,10 +140,11 @@ def install(desktop: bool, autostart: bool, claude: bool, step) -> None:
             winreg.SetValueEx(k, name, 0, winreg.REG_SZ, val)
         for name, val in (("NoModify", 1), ("NoRepair", 1), ("EstimatedSize", size_kb)):
             winreg.SetValueEx(k, name, 0, winreg.REG_DWORD, val)
+    return note
 
 
 def installed() -> bool:
-    return (TARGET / "DeskBuddy.exe").exists()
+    return (TARGET / EXE).exists()
 
 
 # ---------- the window ----------
@@ -173,16 +190,17 @@ def main() -> None:
     def step(text):
         root.after(0, lambda: status.configure(text=text))
 
-    def done(err):
+    def done(err, note=""):
         bar.stop()
         if err:
             status.configure(text="Non sono riuscito a installarla: " + err, fg="#b83a2e")
             go.configure(state="normal")
             return
-        status.configure(text="Fatto! Clawdy è installato e si sta aprendo.", fg="#237a4b")
+        status.configure(text="Fatto! Clawdy è installato e si sta aprendo." + ("\n" + note if note else ""),
+                         fg="#b8641e" if note else "#237a4b", justify="left")
         close.configure(text="Chiudi")
         go.pack_forget()
-        subprocess.Popen([str(TARGET / "DeskBuddy.exe")], cwd=str(TARGET))
+        subprocess.Popen([str(TARGET / EXE)], cwd=str(TARGET))
 
     def run():
         go.configure(state="disabled")
@@ -190,8 +208,8 @@ def main() -> None:
 
         def work():
             try:
-                install(v_desk.get(), v_auto.get(), v_cc.get(), step)
-                root.after(0, lambda: done(""))
+                note = install(v_desk.get(), v_auto.get(), v_cc.get(), step)
+                root.after(0, lambda: done("", note))
             except Exception as ex:  # noqa: BLE001 - shown in the window, in plain words
                 root.after(0, lambda: done(str(ex)))
         threading.Thread(target=work, daemon=True).start()

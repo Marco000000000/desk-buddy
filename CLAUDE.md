@@ -19,7 +19,7 @@ Due pezzi:
 
 ## Dove trovare cosa
 
-- `tools/installer/`: «Installa Desk Buddy.exe» (un solo file, niente da installare prima): `build_installer.ps1` dopo aver compilato l'app; installa in `%LOCALAPPDATA%\Programs\DeskBuddy`, icone, avvio con Windows, collega Claude Code, si disinstalla da «App installate».
+- `tools/installer/`: «Installa Clawdy.exe» (un solo file, niente da installare prima): `build_installer.ps1` dopo aver compilato l'app (lo fa anche GitHub Actions a ogni tag `v*`, con lo zip `Clawdy-windows.zip`); installa in `%LOCALAPPDATA%\Programs\Clawdy` (toglie il vecchio `Programs\DeskBuddy`), icone, avvio con Windows, collega Claude Code, si disinstalla da «App installate».
 - `hardware/case/LEGGIMI.md`: case stampato in 3D (STL, montaggio, batteria 103450, tre supporti).
 - `docs/prompt_modalita.md`: specifica delle modalità (auto/pc/remote/Compagnia) da implementare.
 - `hardware/README.md`: la scheda (pin, connettori, batteria, librerie, misure, schema) ed esempi Arduino per ogni componente in `hardware/esempi/`.
@@ -33,7 +33,7 @@ Due pezzi:
 - **Mai** leggere le credenziali (`.credentials.json`) né chiamare `api.anthropic.com/api/oauth/usage`.
 - **Mai** leggere, salvare o inoltrare il testo dei prompt. Dagli hook solo nome evento, cartella, strumento, testo notifica.
 - Gli hook non scrivono su stdout (UserPromptSubmit lo aggiungerebbe al contesto) ed escono sempre con 0.
-- Il server ascolta solo su 127.0.0.1:47321 (in esclusiva); i POST devono essere JSON con Host locale. L'app compilata è una finestra (`deskbuddy/desktop.py`); gli hook usano `DeskBuddyHook.exe` (console).
+- Il server ascolta solo su 127.0.0.1:47321 (in esclusiva); i POST devono essere JSON con Host locale. L'app compilata è una finestra (`Clawdy.exe`, `deskbuddy/desktop.py`); gli hook usano `DeskBuddyHook.exe` (console; nome interno lasciato così: gli hook si riconoscono dalla parola «deskbuddy»).
 - Clawd (mascotte di Anthropic) **è inclusa nell'app** (`deskbuddy/web/sprites/clawd/`, tema predefinito) per volontà del proprietario, **solo per uso personale**: non pubblicare né ridistribuire l'app (zip, release, repository pubblico) senza togliere Clawd o rileggere l'avviso del repository originale. Le altre mascotte sono originali (CC0).
 
 ## Contratto app → scheda (JSON, una riga su USB o una scrittura BLE, max 500 byte)

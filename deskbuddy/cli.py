@@ -104,7 +104,11 @@ def main(argv: list[str] | None = None) -> int:
         from . import claude_settings
         from .config import Config
         cfg = Config()
-        res = claude_settings.install(cfg) if cmd == "install" else claude_settings.uninstall(cfg)
+        try:
+            res = claude_settings.install(cfg) if cmd == "install" else claude_settings.uninstall(cfg)
+        except claude_settings.ClaudeMissing as ex:          # the installer reads the exit code
+            print(json.dumps({"installed": False, "error": str(ex)}, indent=2, ensure_ascii=False))
+            return 2
         print(json.dumps(res, indent=2))
         return 0
     if cmd == "diag":

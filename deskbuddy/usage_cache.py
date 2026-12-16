@@ -203,12 +203,29 @@ def find_claude() -> str | None:
         p = shutil.which(name)
         if p:
             return p
+    home = Path.home()
     if sys.platform == "win32":
-        for cand in (Path.home() / ".local" / "bin" / "claude.exe",
-                     Path(os.environ.get("APPDATA", "")) / "npm" / "claude.cmd"):
-            if cand.exists():
-                return str(cand)
-    return None
+        local = Path(os.environ.get("LOCALAPPDATA", str(home / "AppData" / "Local")))
+        roaming = Path(os.environ.get("APPDATA", str(home / "AppData" / "Roaming")))
+        fixed = [home / ".local" / "bin" / "claude.exe",               # native installer
+                 roaming / "npm" / "claude.cmd",                      # npm install -g
+                 local / "Microsoft" / "WinGet" / "Links" / "claude.exe",
+                 home / ".claude" / "local" / "claude.cmd",            # older «local» install
+                 home / ".claude" / "local" / "claude.exe"]
+        # copies that come with other apps (newest first): the VS Code extension, the Claude desktop app
+        bundled = [*(home / ".vscode" / "extensions").glob("anthropic.claude-code-*/resources/native-binary/claude.exe"),
+                   *(roaming / "Claude" / "claude-code").glob("*/claude.exe")]
+    else:
+        fixed = [home / ".local" / "bin" / "claude", home / ".claude" / "local" / "claude"]
+        bundled = [*(home / ".vscode" / "extensions").glob("anthropic.claude-code-*/resources/native-binary/claude")]
+    for cand in fixed:
+        if cand.exists():
+            return str(cand)
+    try:
+        bundled.sort(key=lambda q: q.stat().st_mtime, reverse=True)
+    except OSError:
+        pass
+    return str(bundled[0]) if bundled else None
 
 
 def refresh(custom_cmd: str = "", timeout: int = 90) -> dict:
@@ -219,7 +236,7 @@ def refresh(custom_cmd: str = "", timeout: int = 90) -> dict:
     """
     exe = custom_cmd or find_claude()
     if not exe:
-        log.warning("refresh: comando claude non trovato nel PATH")
+        log.warning("refresh: comando claude non trovato (PATH, ~/.local/bin, npm, winget, VS Code, app Claude)")
         return {"ok": False, "seconds": 0, "output": "", "error": "comando claude non trovato"}
     started = time.time()
     kwargs = {}

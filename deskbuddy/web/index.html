@@ -656,10 +656,13 @@ details.more > summary small { font-weight: 400; color: var(--muted); }
   }
   function renderClaude() {
     const c = S.data.claude || {};
-    const full = c.ok && c.hooks.length === c.hooks_total && c.statusline;
-    $("cc-dot").className = "dot " + (!c.ok ? "crit" : full ? "ok" : "warn");
-    $("cc-text").textContent = !c.ok ? "Non riesco a leggere le impostazioni di Claude Code" : full ? "Claude Code collegato" : "Claude Code non è ancora collegato";
-    $("cc-btn").hidden = !!full || !c.ok;
+    const full = c.ok && c.hooks.length === c.hooks_total && c.statusline, missing = c.ok && !c.claude;
+    $("cc-dot").className = "dot " + (!c.ok || missing ? "crit" : full ? "ok" : "warn");
+    $("cc-text").textContent = !c.ok ? "Non riesco a leggere le impostazioni di Claude Code"
+      : missing ? "Non trovo Claude Code su questo PC: installalo per seguirlo"
+      : full ? "Claude Code collegato" : "Claude Code non è ancora collegato";
+    $("cc-btn").hidden = (!!full && !missing) || !c.ok;
+    $("cc-btn").textContent = missing ? "Riprova" : "Collega";
   }
   const ROT = ["Orizzontale", "Verticale", "Capovolto", "Verticale ↺"];
   let rotT;
@@ -690,8 +693,9 @@ details.more > summary small { font-weight: 400; color: var(--muted); }
   });
   $("cc-btn").addEventListener("click", async () => {
     const r = await api("/api/claude/install", {});
-    if (!r.ok) { toast("Errore: " + r.error); return; }
-    S.data.claude = r.status; renderClaude(); toast("Collegato. Riapri Claude Code.");
+    if (r.status) { S.data.claude = r.status; renderClaude(); }
+    if (!r.ok) { toast(r.error); return; }
+    toast("Collegato. Riapri Claude Code.");
   });
 
   // ---------- live ----------

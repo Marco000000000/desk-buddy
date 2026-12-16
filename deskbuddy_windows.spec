@@ -1,8 +1,11 @@
 ﻿# PyInstaller: l'app per Windows, due programmi che condividono le stesse librerie.
 #
-#   DeskBuddy.exe      la finestra dell'app (senza console)
+#   Clawdy.exe         la finestra dell'app (senza console)
 #   DeskBuddyHook.exe  quello che chiamano gli hook e la status line di Claude Code: deve avere
 #                      la console, perche' Claude Code legge quello che scrive su stdout
+#                      (nome interno: gli hook gia' collegati si riconoscono da "deskbuddy")
+#
+#   Tutto nella cartella dist\Clawdy.
 #
 #   pyinstaller deskbuddy_windows.spec --noconfirm        (o compila_windows.bat)
 
@@ -23,7 +26,7 @@ a = Analysis(["deskbuddy_cli.py"], datas=datas, binaries=binaries, hiddenimports
 pyz = PYZ(a.pure)
 
 ICON = "deskbuddy/icon.ico"
-gui = EXE(pyz, a.scripts, [], exclude_binaries=True, name="DeskBuddy", console=False, icon=ICON)
+gui = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Clawdy", console=False, icon=ICON)
 hook = EXE(pyz, a.scripts, [], exclude_binaries=True, name="DeskBuddyHook", console=True, icon=ICON)
-coll = COLLECT(gui, hook, a.binaries, a.datas, name="DeskBuddy")
+coll = COLLECT(gui, hook, a.binaries, a.datas, name="Clawdy")
 

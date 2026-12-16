@@ -87,6 +87,7 @@ def run(engine=None) -> str:
 
     # --- Claude Code settings
     st = claude_settings.status()
+    add(f"[claude] programma: {st.get('claude') or 'NON TROVATO'}")
     add(f"[settings] {st.get('path', '?')}: hook installati {st.get('hooks')} · status line nostra: {st.get('statusline')}"
         + (f" · errore: {st.get('error')}" if not st.get("ok") else ""))
 

@@ -360,9 +360,11 @@ label.card { cursor: pointer; }
 
   // ---------- Claude Code ----------
   function renderClaude() {
-    const c = S.claude || {}, full = c.ok && c.hooks.length === c.hooks_total && c.statusline;
-    $("cc-dot").className = "dot " + (!c.ok ? "crit" : full ? "ok" : "warn");
-    $("cc-text").textContent = !c.ok ? "Non riesco a leggere le impostazioni di Claude Code" : full ? "Collegato" : "Non ancora collegato";
+    const c = S.claude || {}, full = c.ok && c.hooks.length === c.hooks_total && c.statusline, missing = c.ok && !c.claude;
+    $("cc-dot").className = "dot " + (!c.ok || missing ? "crit" : full ? "ok" : "warn");
+    $("cc-text").textContent = !c.ok ? "Non riesco a leggere le impostazioni di Claude Code"
+      : missing ? (full ? "Collegato, ma non trovo Claude Code su questo PC" : "Non trovo Claude Code su questo PC: installalo, poi premi «Collega»")
+      : full ? "Collegato" : "Non ancora collegato";
     $("cc-btn").textContent = full ? "Scollega" : "Collega";
     $("cc-btn").className = full ? "btn q" : "btn";
     $("cc-btn").hidden = !c.ok;
@@ -371,8 +373,9 @@ label.card { cursor: pointer; }
   $("cc-btn").addEventListener("click", async () => {
     const on = $("cc-btn").dataset.on === "1";
     const r = await api(on ? "/api/claude/uninstall" : "/api/claude/install", {});
-    if (!r.ok) { toast("Errore: " + r.error); return; }
-    S.claude = r.status; renderClaude(); toast(on ? "Scollegato" : "Collegato: riapri Claude Code");
+    if (r.status) { S.claude = r.status; renderClaude(); }
+    if (!r.ok) { toast(r.error); return; }
+    renderClaude(); toast(on ? "Scollegato" : "Collegato: riapri Claude Code");
   });
 
   // ---------- chiudi ----------
