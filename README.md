@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/personaggi.png" alt="I personaggi di Clawdy: Clawd, Chiaretta, il gatto, il cane, il pinguino e il panda" width="100%">
+  <img src="docs/img/personaggi.png" alt="I personaggi di Clawdy: Clawd, il gatto, il cane, il pinguino e il panda" width="100%">
 </p>
 
 <h1 align="center">Clawdy</h1>
@@ -8,8 +8,8 @@
 Uno schermino sulla scrivania e un'app sul PC: quando Claude lavora, lui lavora; quando aspetti, ti aspetta; quando non fai niente, si addormenta.</p>
 
 <p align="center">
-  <a href="https://github.com/Marco000000000/desk-buddy/releases/latest/download/Installa.Clawdy.exe"><b>⬇ Scarica «Installa Clawdy.exe»</b></a><br>
-  <sub>(l'ultima versione; tutte le versioni e il firmware della scheda nelle <a href="https://github.com/Marco000000000/desk-buddy/releases">release</a>)</sub>
+  <a href="release/Installa-Clawdy.exe?raw=true"><b>⬇ Scarica «Installa Clawdy.exe»</b></a><br>
+  <sub>(l'ultima versione, nella cartella <a href="release/">release</a>; il firmware della scheda è in <a href="hardware/firmware/">hardware/firmware</a>)</sub>
 </p>
 
 ---
@@ -77,10 +77,10 @@ Si disinstalla da *Impostazioni di Windows → App installate*.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/img/scena_barca.png" alt=""><br><i>«Si salpa!»</i></td>
-    <td align="center"><img src="docs/img/scena_auto.png" alt=""><br><i>«In macchina!»</i></td>
-    <td align="center"><img src="docs/img/scena_balilla.png" alt=""><br><i>«Avanti!»</i></td>
-    <td align="center"><img src="docs/img/scena_festa.png" alt=""><br><i>«Evviva!»</i></td>
+    <td align="center"><img src="docs/img/scena_remo.png" alt=""><br><i>«Remo, remo...»</i></td>
+    <td align="center"><img src="docs/img/scena_bob.png" alt=""><br><i>«Via sul bob!»</i></td>
+    <td align="center"><img src="docs/img/scena_tamburo.png" alt=""><br><i>«Rullo di tamburi!»</i></td>
+    <td align="center"><img src="docs/img/scena_skate.png" alt=""><br><i>«Tengo l'equilibrio!»</i></td>
   </tr>
 </table>
 
