@@ -81,6 +81,21 @@ Filename: "{app}\DeskBuddyHook.exe"; Parameters: "uninstall"; Flags: runhidden; 
 Type: filesandordirs; Name: "{app}"
 
 [Code]
+{ Le caselle da spuntare (scelte e «Apri Clawdy» alla fine): con lo stile moderno e lo schermo ingrandito
+  il quadratino finiva tagliato a metà sul bordo sinistro. Un po' di spazio prima, e un po' più larghe. }
+procedure RoomForBoxes(L: TNewCheckListBox);
+begin
+  L.Left := L.Left + ScaleX(8);
+  L.Width := L.Width - ScaleX(8);
+  L.Offset := ScaleX(6);
+end;
+
+procedure InitializeWizard;
+begin
+  RoomForBoxes(WizardForm.TasksList);
+  RoomForBoxes(WizardForm.RunList);
+end;
+
 function ClaudeCodePresent: Boolean;
 begin
   Result := DirExists(ExpandConstant('{%USERPROFILE}\.claude')) or FileExists(ExpandConstant('{%USERPROFILE}\.claude.json'));
