@@ -1293,22 +1293,46 @@ const int TUT_N = sizeof(TUT) / sizeof(TUT[0]);
 #define TUT_STEP_MS 6000
 uint32_t tutNext = 0;
 int tutSavedChar = -1;
-// Il QR per scaricare l'app (e il resto): grande, nero su bianco con il margine, e due righe che dicono cosa fare
+// Una scritta centrata che, se è più larga di maxW, va su due righe (spezzata allo spazio più vicino a metà).
+// split = dove spezzarla (-1 = ci sta in una riga); serve prima di disegnare, per fare spazio.
+int splitAt(const char *t, const GFXfont *f, int maxW) {
+  int16_t bx, by; uint16_t bw, bh;
+  gfx->setTextSize(1); gfx->setFont(f); gfx->getTextBounds(t, 0, 0, &bx, &by, &bw, &bh);
+  gfx->setFont((const GFXfont *)nullptr);
+  if ((int)bw <= maxW) return -1;
+  int len = strlen(t), best = -1;
+  for (int i = 0; i < len; i++) if (t[i] == ' ' && (best < 0 || abs(i - len / 2) < abs(best - len / 2))) best = i;
+  return best;
+}
+void textC2(const char *t, int split, int y, int lineH, const GFXfont *f, uint16_t col) {
+  if (split < 0) { textC(t, y, f, col); return; }
+  char a[48], b[48];
+  strlcpy(a, t, min((size_t)split + 1, sizeof(a))); strlcpy(b, t + split + 1, sizeof(b));
+  textC(a, y, f, col); textC(b, y + lineH, f, col);
+}
+// Il QR per scaricare l'app (e il resto): grande, nero su bianco con il margine, e due righe che dicono cosa fare.
+// In verticale (240 di larghezza) le scritte vanno su due righe e il QR si rimpicciolisce quel che basta.
 void drawQrScreen() {
   freeStage(); freeEyes(); mnText[0] = 0; scene = S_BLACK;
   gfx->fillScreen(0); backlight(BRIGHTNESS);
-  bool tall = portrait();
-  int room = tall ? min(SW - 20, SH - 110) : min(SH - 70, SW - 20);
+  const char *top = "Per vedere di piu: l'app per il PC", *bot = "Inquadra il codice con il telefono";
+  const int LH = 18, maxW = portrait() ? SW - 12 : SW;              // in orizzontale come sempre (ci stavano già)
+  int sTop = splitAt(top, &FreeSansBold9pt7b, maxW), sBot = splitAt(bot, &FreeSans9pt7b, maxW);
+  int nTop = sTop < 0 ? 1 : 2, nBot = sBot < 0 ? 1 : 2;
+  int y0 = 20 + (nTop - 1) * LH + 10;                               // sotto la scritta in alto (prima riga a y=20)
+  int below = 20 + (nBot - 1) * LH + 20 + 5;                        // scritta, «tocca per finire» e il margine in basso
+  int room = min(SW - 20, SH - y0 - below);
   int m = max(2, room / (QR_SIZE + 4)), side = m * (QR_SIZE + 4);
-  int x0 = (SW - side) / 2, y0 = tall ? 44 : 30;
+  int x0 = (SW - side) / 2;
   gfx->fillRect(x0, y0, side, side, 0xFFFF);                       // bianco, con 2 moduli di margine
   for (int y = 0; y < QR_SIZE; y++)
     for (int x = 0; x < QR_SIZE; x++)
       if (pgm_read_byte(&QR_BITS[y][x / 8]) & (0x80 >> (x % 8)))
         gfx->fillRect(x0 + (x + 2) * m, y0 + (y + 2) * m, m, m, 0x0000);
-  textC("Per vedere di piu: l'app per il PC", y0 - 10, &FreeSansBold9pt7b, TH.text);
-  textC("Inquadra il codice con il telefono", y0 + side + 20, &FreeSans9pt7b, TH.text2);
-  textC("tocca per finire", y0 + side + 40, &FreeSans9pt7b, TH.text2);
+  textC2(top, sTop, 20, LH, &FreeSansBold9pt7b, TH.text);
+  int yb = y0 + side + 20;
+  textC2(bot, sBot, yb, LH, &FreeSans9pt7b, TH.text2);
+  textC("tocca per finire", yb + (nBot - 1) * LH + 20, &FreeSans9pt7b, TH.text2);
 }
 void tutShow() {
   if (!TUT[tutStep].anim[0]) {                                     // l'ultimo passo: il QR, e resta di piu
