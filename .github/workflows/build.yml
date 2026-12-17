@@ -24,16 +24,15 @@ jobs:
       # ready-made one, because malware reuses it). If compiling fails, the ready-made one: the build goes on.
       - name: Install PyInstaller (own bootloader)
         run: |
-          $env:PYINSTALLER_COMPILE_BOOTLOADER = "1"
-          pip install --no-binary pyinstaller pyinstaller
-          if ($LASTEXITCODE -ne 0) {
-            "Bootloader non compilato: uso quello gia' pronto"
-            Remove-Item Env:PYINSTALLER_COMPILE_BOOTLOADER
-            pip install pyinstaller
-          }
-      # --onedir, not --onefile: hooks start DeskBuddyHook.exe at every prompt and tool
-      # call, and a one-file exe unpacks itself each time (about a second).
-      # The spec builds the Clawdy folder: Clawdy.exe (window) and DeskBuddyHook.exe (console, for hooks).
+          pip download --no-binary :all: --no-deps pyinstaller -d pyi
+          tar -xzf (Get-ChildItem pyi/*.tar.gz)[0].FullName -C pyi
+          $src = (Get-ChildItem pyi -Directory)[0].FullName
+          Push-Location "$src/bootloader"
+          python ./waf all --target-arch=64bit
+          $built = $LASTEXITCODE -eq 0
+          Pop-Location
+          if ($built) { pip install $src } else { "Bootloader non compilato: uso quello gia' pronto"; pip install pyinstaller }
+          python -c "import PyInstaller, pathlib; [print(p) for p in pathlib.Path(PyInstaller.__file__).parent.glob('bootloader/Windows-64bit-intel/run*.exe')]"
       - name: Build Clawdy folder
         run: pyinstaller deskbuddy_windows.spec --noconfirm
       - name: Zip
