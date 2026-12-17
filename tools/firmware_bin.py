@@ -47,7 +47,9 @@ def main() -> None:
     for off, f in parts:
         args += [off, str(f)]
     print("Unisco in un file solo…")
-    if subprocess.run([*p, "pkg", "exec", "-d", str(PROJECT), "-p", "tool-esptoolpy", "--", "esptool.py", *args]).returncode != 0:
+    exe = Path.home() / ".platformio" / "packages" / "tool-esptool" / ("esptool.exe" if sys.platform == "win32" else "esptool")
+    cmd = [str(exe), *args] if exe.exists() else [*p, "pkg", "exec", "-p", "tool-esptoolpy", "--", "esptool.py", *args]
+    if subprocess.run(cmd, cwd=str(PROJECT)).returncode != 0:      # (pio pkg exec has no -d: it runs in PROJECT)
         sys.exit("Unione non riuscita: leggi i messaggi qui sopra.")
     print(f"Fatto: {OUT.relative_to(ROOT)} ({OUT.stat().st_size // 1024} KB)")
 

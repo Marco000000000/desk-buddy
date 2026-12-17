@@ -56,8 +56,14 @@ Sotto il personaggio, una frase dice cosa sta succedendo.
   </tr>
 </table>
 
-Non serve nient'altro. Se Windows avvisa che l'app non è firmata: «Ulteriori informazioni» → «Esegui comunque».
-Si disinstalla da *Impostazioni di Windows → App installate*.
+Non serve nient'altro. Si disinstalla da *Impostazioni di Windows → App installate*.
+
+### Due avvisi di Windows, normali
+
+Clawdy è un programma nuovo e non firmato, quindi Windows non lo conosce ancora e chiede conferma due volte.
+Non è un virus: Windows Defender lo controlla e lo trova pulito.
+
+<p align="center"><img src="docs/img/avvisi.png" alt="1: nel browser, tre puntini e poi Mantieni. 2: all'apertura, Ulteriori informazioni e poi Esegui comunque." width="100%"></p>
 
 ## La scheda
 
