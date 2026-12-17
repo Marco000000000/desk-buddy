@@ -46,6 +46,18 @@ Sotto il personaggio, una frase dice cosa sta succedendo.
   </tr>
 </table>
 
+## Prima di tutto: Claude Code
+
+Clawdy segue **Claude Code**, quindi serve sul PC. Se non ce l'hai ancora, apri **PowerShell**
+(tasto Start, scrivi «PowerShell») e incolla questa riga:
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
+
+Poi apri un terminale nuovo e scrivi `claude`: si apre il browser per entrare con il tuo account
+(serve un abbonamento Pro o superiore). Il comando viene dal [sito ufficiale](https://code.claude.com/docs/en/setup).
+
 ## Installare
 
 <table>

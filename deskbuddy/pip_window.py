@@ -62,7 +62,8 @@ class Pip:
         nt = e.now_theme if e.cfg["mode"] == "random_all" else None
         ch = (nt["ch"] if nt else e.cfg["character"]) or "clawd"
         p = e.current()                                   # the same reaction-then-loop logic the app window follows
-        return ch, p.get("anim") or "walking", p.get("at", 0)
+        mn = p.get("mn") if e.cfg["look"].get("show_mn", True) else None   # the line under it, if «Scritte» is on
+        return ch, p.get("anim") or "walking", p.get("at", 0), (str(mn)[:39] if mn else "")
 
     def _manifest(self, ch: str):
         if ch not in self.sets:
@@ -180,7 +181,7 @@ class Pip:
             if not state["shown"]:
                 place(); root.deiconify(); root.attributes("-topmost", True); state["shown"] = True
             try:
-                ch, anim, at = self._current()
+                ch, anim, at, mn = self._current()
                 if anim == "black":                                  # the black between two animations: nothing on screen
                     cv.delete("all")
                     root.after(100, tick)
@@ -188,13 +189,14 @@ class Pip:
                 cur = (ch, anim, at, self.size)
                 if state["key"] != cur:
                     state["key"], state["start"] = cur, time.time()
-                data = self._frames(ch, anim, self.size)
+                pic = int(self.size * 0.74) if mn else self.size        # with a line under it the picture leaves room
+                data = self._frames(ch, anim, pic)
                 cv.delete("all")
                 if data:
                     frames, fps, pong, name, face = data
                     if name == "face" and face:
-                        img = self._face_image(self.size, face, time.time() - state["start"])
-                        cv.create_image(self.size // 2, self.size // 2, image=img)
+                        img = self._face_image(pic, face, time.time() - state["start"])
+                        cv.create_image(self.size // 2, pic // 2, image=img)
                         cv.image = img
                     else:
                         k, n = int((time.time() - state["start"]) * fps), len(frames)
@@ -203,8 +205,21 @@ class Pip:
                             i = k if k < n else 2 * n - 2 - k
                         else:
                             i = k % n
-                        cv.create_image(self.size // 2, self.size // 2, image=frames[i])
+                        cv.create_image(self.size // 2, pic // 2, image=frames[i])
                         cv.image = frames[i]                    # keep a reference or tk drops it
+                if mn:                                               # the line, as on the board: a dark pill with a dot
+                    fs = max(10, self.size // 14)                     # in pixels (a negative size), not points: Windows scaling
+                    t = cv.create_text(self.size // 2 + fs // 2, pic + (self.size - pic) // 2, text=mn, fill="#faf9f5",
+                                       font=("Segoe UI", -fs, "bold"), width=self.size - 2 * fs - 10, justify="center")
+                    x0, y0, x1, y1 = cv.bbox(t)
+                    r = min(14, (y1 - y0) // 2 + 4)
+                    bx0, by0, bx1, by1 = x0 - fs - 6, y0 - 4, x1 + 8, y1 + 4
+                    cv.create_polygon(bx0 + r, by0, bx1 - r, by0, bx1, by0, bx1, by0 + r, bx1, by1 - r, bx1, by1, bx1 - r, by1,
+                                      bx0 + r, by1, bx0, by1, bx0, by1 - r, bx0, by0 + r, bx0, by0, smooth=True, fill="#1b1d1b")
+                    d = max(3, fs // 3)
+                    cy = (by0 + by1) // 2
+                    cv.create_oval(bx0 + 7, cy - d, bx0 + 7 + 2 * d, cy + d, fill=self._accent(), outline="")
+                    cv.tag_raise(t)
             except Exception as ex:  # noqa: BLE001 - a bad frame must not close the window
                 self.log.info("schermino: %s", ex)
             root.after(40, tick)
@@ -219,6 +234,13 @@ class Pip:
         self.cache.clear()
         self.thread = None
         self.log.info("schermino: chiuso")
+
+    def _accent(self) -> str:
+        try:
+            v = self.app.cfg["look"]["palette"].get("accent") or "d97757"
+            return "#" + str(v).lstrip("#")[:6]
+        except Exception:  # noqa: BLE001
+            return "#d97757"
 
     def _face_style(self, ch, face):
         """The character's own face colours; a mascot without them gets its most common body colour."""
