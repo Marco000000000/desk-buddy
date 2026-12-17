@@ -43,6 +43,45 @@ jobs:
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
           $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "" }
           ./tools/installer/build_installer.ps1 -App dist/Clawdy -Version $ver
+      # The installer, tried for real on this Windows machine: over an old 1.1 install, with a (fake) Claude Code,
+      # then uninstalled. A release is made only if everything is where it should be.
+      - name: Test installer
+        run: |
+          $ErrorActionPreference = "Stop"
+          function Check($ok, $what) { if ($ok) { "ok   $what" } else { "FAIL $what"; $script:bad = $true } }
+          $bad = $false
+          $progs = Join-Path $env:LOCALAPPDATA "Programs"
+          $menu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"
+          $startup = Join-Path $menu "Startup"
+          $desk = [Environment]::GetFolderPath("Desktop")
+          $un = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall"
+          # an old install (1.1) and a Claude Code that the app can find
+          New-Item -ItemType Directory -Force "$progs\DeskBuddy", "$env:USERPROFILE\.claude", "$env:APPDATA\npm" | Out-Null
+          Set-Content "$progs\DeskBuddy\DeskBuddy.exe" "old"
+          Set-Content "$env:APPDATA\npm\claude.cmd" "@echo off"
+          New-Item -Force "$un\DeskBuddy" | Out-Null
+          New-ItemProperty "$un\DeskBuddy" -Name DisplayName -Value "Clawdy" | Out-Null
+          $p = Start-Process "dist\Installa Clawdy.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/LOG=install.log" -Wait -PassThru
+          Check ($p.ExitCode -eq 0) "installatore finito (codice $($p.ExitCode))"
+          $app = "$progs\Clawdy"
+          Check (Test-Path "$app\Clawdy.exe") "Clawdy.exe in $app"
+          Check (Test-Path "$app\DeskBuddyHook.exe") "DeskBuddyHook.exe"
+          Check (Test-Path "$menu\Clawdy.lnk") "icona nel menu Start"
+          Check (Test-Path "$desk\Clawdy.lnk") "icona sul desktop"
+          Check (-not (Test-Path "$startup\Clawdy.lnk")) "avvio con Windows spento di serie"
+          Check (-not (Test-Path "$progs\DeskBuddy")) "tolta la versione vecchia (Programs\DeskBuddy)"
+          Check (-not (Test-Path "$un\DeskBuddy")) "tolta la vecchia voce in App installate"
+          $key = Get-ChildItem $un | Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -eq "Clawdy" }
+          Check (@($key).Count -eq 1) "una sola voce «Clawdy» in App installate"
+          $set = "$env:USERPROFILE\.claude\settings.json"
+          Check ((Test-Path $set) -and ((Get-Content $set -Raw) -match "Programs/Clawdy/DeskBuddyHook.exe")) "Claude Code collegato alla cartella nuova"
+          $p = Start-Process "$app\unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          Start-Sleep 3                                  # the uninstaller finishes in a copy of itself
+          Check (-not (Test-Path $app)) "disinstallato: cartella tolta"
+          Check (-not (Test-Path "$menu\Clawdy.lnk")) "disinstallato: icona tolta"
+          Check (-not (Get-ChildItem $un | Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -eq "Clawdy" })) "disinstallato: voce tolta"
+          Check (-not ((Get-Content $set -Raw) -match "deskbuddyhook")) "disinstallato: Claude Code scollegato"
+          if ($bad) { Get-Content install.log -Tail 40; exit 1 }
       - name: Collect release files
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
