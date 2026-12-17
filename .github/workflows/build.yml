@@ -19,17 +19,69 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt pyinstaller
-      # --onedir, not --onefile: hooks start DeskBuddyHook.exe at every prompt and tool
-      # call, and a one-file exe unpacks itself each time (about a second).
-      # The spec builds the Clawdy folder: Clawdy.exe (window) and DeskBuddyHook.exe (console, for hooks).
+          pip install -r requirements.txt
+      # PyInstaller with a bootloader compiled here instead of the ready-made one (antivirus programs flag the
+      # ready-made one, because malware reuses it). If compiling fails, the ready-made one: the build goes on.
+      - name: Install PyInstaller (own bootloader)
+        run: |
+          pip download --no-binary :all: --no-deps pyinstaller -d pyi
+          tar -xzf (Get-ChildItem pyi/*.tar.gz)[0].FullName -C pyi
+          $src = (Get-ChildItem pyi -Directory)[0].FullName
+          Push-Location "$src/bootloader"
+          python ./waf all --target-arch=64bit
+          $built = $LASTEXITCODE -eq 0
+          Pop-Location
+          if ($built) { pip install $src } else { "Bootloader non compilato: uso quello gia' pronto"; pip install pyinstaller }
+          python -c "import PyInstaller, pathlib; [print(p) for p in pathlib.Path(PyInstaller.__file__).parent.glob('bootloader/Windows-64bit-intel/run*.exe')]"
       - name: Build Clawdy folder
         run: pyinstaller deskbuddy_windows.spec --noconfirm
       - name: Zip
         run: Compress-Archive -Path dist/Clawdy -DestinationPath Clawdy-windows.zip
-      # «Installa Clawdy.exe»: one file with the folder above inside (tools/installer)
+      # «Installa Clawdy.exe»: Inno Setup with the folder above inside (tools/installer/clawdy.iss)
       - name: Build installer
-        run: ./tools/installer/build_installer.ps1 -Py python -App dist/Clawdy
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart("v") } else { "" }
+          ./tools/installer/build_installer.ps1 -App dist/Clawdy -Version $ver
+      # The installer, tried for real on this Windows machine: over an old 1.1 install, with a (fake) Claude Code,
+      # then uninstalled. A release is made only if everything is where it should be.
+      - name: Test installer
+        run: |
+          $ErrorActionPreference = "Stop"
+          function Check($ok, $what) { if ($ok) { "ok   $what" } else { "FAIL $what"; $script:bad = $true } }
+          $bad = $false
+          $progs = Join-Path $env:LOCALAPPDATA "Programs"
+          $menu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs"
+          $startup = Join-Path $menu "Startup"
+          $desk = [Environment]::GetFolderPath("Desktop")
+          $un = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall"
+          # an old install (1.1) and a Claude Code that the app can find
+          New-Item -ItemType Directory -Force "$progs\DeskBuddy", "$env:USERPROFILE\.claude", "$env:APPDATA\npm" | Out-Null
+          Set-Content "$progs\DeskBuddy\DeskBuddy.exe" "old"
+          Set-Content "$env:APPDATA\npm\claude.cmd" "@echo off"
+          New-Item -Force "$un\DeskBuddy" | Out-Null
+          New-ItemProperty "$un\DeskBuddy" -Name DisplayName -Value "Clawdy" | Out-Null
+          $p = Start-Process "dist\Installa Clawdy.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/LOG=install.log" -Wait -PassThru
+          Check ($p.ExitCode -eq 0) "installatore finito (codice $($p.ExitCode))"
+          $app = "$progs\Clawdy"
+          Check (Test-Path "$app\Clawdy.exe") "Clawdy.exe in $app"
+          Check (Test-Path "$app\DeskBuddyHook.exe") "DeskBuddyHook.exe"
+          Check (Test-Path "$menu\Clawdy.lnk") "icona nel menu Start"
+          Check (Test-Path "$desk\Clawdy.lnk") "icona sul desktop"
+          Check (-not (Test-Path "$startup\Clawdy.lnk")) "avvio con Windows spento di serie"
+          Check (-not (Test-Path "$progs\DeskBuddy")) "tolta la versione vecchia (Programs\DeskBuddy)"
+          Check (-not (Test-Path "$un\DeskBuddy")) "tolta la vecchia voce in App installate"
+          $key = Get-ChildItem $un | Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -eq "Clawdy" }
+          Check (@($key).Count -eq 1) "una sola voce «Clawdy» in App installate"
+          $set = "$env:USERPROFILE\.claude\settings.json"
+          Check ((Test-Path $set) -and ((Get-Content $set -Raw) -match "Programs/Clawdy/DeskBuddyHook.exe")) "Claude Code collegato alla cartella nuova"
+          $p = Start-Process "$app\unins000.exe" -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          Start-Sleep 3                                  # the uninstaller finishes in a copy of itself
+          Check (-not (Test-Path $app)) "disinstallato: cartella tolta"
+          Check (-not (Test-Path "$menu\Clawdy.lnk")) "disinstallato: icona tolta"
+          Check (-not (Get-ChildItem $un | Where-Object { (Get-ItemProperty $_.PSPath).DisplayName -eq "Clawdy" })) "disinstallato: voce tolta"
+          Check (-not ((Get-Content $set -Raw) -match "deskbuddyhook")) "disinstallato: Claude Code scollegato"
+          if ($bad) { Get-Content install.log -Tail 40; exit 1 }
       - name: Collect release files
         run: |
           New-Item -ItemType Directory -Force out | Out-Null
@@ -50,6 +102,7 @@ jobs:
       # download works in copies of the repository that have no GitHub releases (anonymous.4open.science).
       # Also with «Run workflow» by hand. Pushed with the workflow's own token: it starts no other run.
       - name: Put the installer in release/ on main
+        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'   # not for test runs on other branches
         run: |
           $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "main " + "${{ github.sha }}".Substring(0, 7) }
           git fetch --depth 1 origin main
