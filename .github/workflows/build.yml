@@ -32,18 +32,35 @@ jobs:
         run: ./tools/installer/build_installer.ps1 -Py python -App dist/Clawdy
       - name: Collect release files
         run: |
-          New-Item -ItemType Directory -Force release | Out-Null
-          Copy-Item Clawdy-windows.zip release/
-          # this exact name: the README links to releases/latest/download/Installa.Clawdy.exe
-          Copy-Item "dist/Installa Clawdy.exe" release/Installa.Clawdy.exe
-          Copy-Item hardware/firmware/clawdy-firmware.bin release/
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item Clawdy-windows.zip out/
+          Copy-Item "dist/Installa Clawdy.exe" out/Installa.Clawdy.exe
+          Copy-Item hardware/firmware/clawdy-firmware.bin out/
       - uses: actions/upload-artifact@v4
         with:
           name: Clawdy-windows
-          path: release/*
+          path: out/*
       - name: Attach to the release
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
           name: Clawdy ${{ github.ref_name }}
-          files: release/*
+          files: out/*
+      # The installer also goes in the release/ folder of main: the README links to it there, so the
+      # download works in copies of the repository that have no GitHub releases (anonymous.4open.science).
+      # Also with «Run workflow» by hand. Pushed with the workflow's own token: it starts no other run.
+      - name: Put the installer in release/ on main
+        run: |
+          $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}" } else { "main " + "${{ github.sha }}".Substring(0, 7) }
+          git fetch --depth 1 origin main
+          git checkout -B main FETCH_HEAD
+          New-Item -ItemType Directory -Force release | Out-Null
+          Copy-Item "dist/Installa Clawdy.exe" release/Installa-Clawdy.exe
+          Set-Content -Encoding utf8 release/VERSIONE.txt "Clawdy $ver"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add release
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { "release/ e' gia' aggiornata"; exit 0 }
+          git commit -m "Installatore $ver in release/"
+          git push origin main

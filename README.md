@@ -8,8 +8,8 @@
 Uno schermino sulla scrivania e un'app sul PC: quando Claude lavora, lui lavora; quando aspetti, ti aspetta; quando non fai niente, si addormenta.</p>
 
 <p align="center">
-  <a href="https://github.com/Marco000000000/desk-buddy/releases/latest/download/Installa.Clawdy.exe"><b>⬇ Scarica «Installa Clawdy.exe»</b></a><br>
-  <sub>(l'ultima versione; tutte le versioni e il firmware della scheda nelle <a href="https://github.com/Marco000000000/desk-buddy/releases">release</a>)</sub>
+  <a href="release/Installa-Clawdy.exe?raw=true"><b>⬇ Scarica «Installa Clawdy.exe»</b></a><br>
+  <sub>(l'ultima versione, nella cartella <a href="release/">release</a>; il firmware della scheda è in <a href="hardware/firmware/">hardware/firmware</a>)</sub>
 </p>
 
 ---
