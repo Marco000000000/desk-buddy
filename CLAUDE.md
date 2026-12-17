@@ -19,7 +19,7 @@ Due pezzi:
 
 ## Dove trovare cosa
 
-- `tools/installer/`: «Installa Clawdy.exe» (un solo file, niente da installare prima): `build_installer.ps1` dopo aver compilato l'app (lo fa anche GitHub Actions a ogni tag `v*`, con lo zip `Clawdy-windows.zip`); installa in `%LOCALAPPDATA%\Programs\Clawdy` (toglie il vecchio `Programs\DeskBuddy`), icone, avvio con Windows, collega Claude Code, si disinstalla da «App installate».
+- `tools/installer/`: «Installa Clawdy.exe» con Inno Setup (`clawdy.iss`; niente PowerShell nascosto né taskkill: Windows bloccava l installatore di prima): `build_installer.ps1` dopo aver compilato l app (lo fa anche GitHub Actions a ogni tag `v*`, con lo zip `Clawdy-windows.zip`); installa in `%LOCALAPPDATA%\Programs\Clawdy` (toglie il vecchio `Programs\DeskBuddy`), icone, avvio con Windows, collega Claude Code, si disinstalla da «App installate».
 - `hardware/case/LEGGIMI.md`: case stampato in 3D (STL, montaggio, batteria 103450, tre supporti).
 - `docs/prompt_modalita.md`: specifica delle modalità (auto/pc/remote/Compagnia) da implementare.
 - `hardware/README.md`: la scheda (pin, connettori, batteria, librerie, misure, schema) ed esempi Arduino per ogni componente in `hardware/esempi/`.
