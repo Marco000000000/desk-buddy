@@ -207,19 +207,12 @@ class Pip:
                             i = k % n
                         cv.create_image(self.size // 2, pic // 2, image=frames[i])
                         cv.image = frames[i]                    # keep a reference or tk drops it
-                if mn:                                               # the line, as on the board: a dark pill with a dot
+                if mn:                                               # the line: white text only, no background
                     fs = max(10, self.size // 14)                     # in pixels (a negative size), not points: Windows scaling
-                    t = cv.create_text(self.size // 2 + fs // 2, pic + (self.size - pic) // 2, text=mn, fill="#faf9f5",
-                                       font=("Segoe UI", -fs, "bold"), width=self.size - 2 * fs - 10, justify="center")
-                    x0, y0, x1, y1 = cv.bbox(t)
-                    r = min(14, (y1 - y0) // 2 + 4)
-                    bx0, by0, bx1, by1 = x0 - fs - 6, y0 - 4, x1 + 8, y1 + 4
-                    cv.create_polygon(bx0 + r, by0, bx1 - r, by0, bx1, by0, bx1, by0 + r, bx1, by1 - r, bx1, by1, bx1 - r, by1,
-                                      bx0 + r, by1, bx0, by1, bx0, by1 - r, bx0, by0 + r, bx0, by0, smooth=True, fill="#1b1d1b")
-                    d = max(3, fs // 3)
-                    cy = (by0 + by1) // 2
-                    cv.create_oval(bx0 + 7, cy - d, bx0 + 7 + 2 * d, cy + d, fill=self._accent(), outline="")
-                    cv.tag_raise(t)
+                    cx, cy = self.size // 2, pic + (self.size - pic) // 2
+                    kw = dict(text=mn, font=("Segoe UI", -fs, "bold"), width=self.size - 12, justify="center")
+                    cv.create_text(cx + 1, cy + 1, fill="#1b1d1b", **kw)   # a thin shadow, so it reads on light windows too
+                    cv.create_text(cx, cy, fill="#ffffff", **kw)
             except Exception as ex:  # noqa: BLE001 - a bad frame must not close the window
                 self.log.info("schermino: %s", ex)
             root.after(40, tick)
